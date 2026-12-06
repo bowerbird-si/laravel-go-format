@@ -2,7 +2,7 @@
 
 Go port of illuminate/support: Laravel's Str, Number, Carbon and PHP formatting helpers, byte for byte, for Go and Laravel for Go. Community package, not affiliated with Laravel.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/20bae50ff528a04c8f11b943d0d52dbf24b9e2d8/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/c36392064f25537268beac760669ed354033bac0/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
