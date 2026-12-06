@@ -79,6 +79,14 @@ registers helpers with Laravel for Go 0.2.0. It uses the app clock and UTC by de
 62 tests · 133,206 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-format`](https://github.com/bowerbird-si/laravel-rust-format) ([docs](https://oss.bowerbird.si/format/)): the Rust version of this package.
+- [`goblade`](https://github.com/bowerbird-si/goblade) ([docs](https://oss.bowerbird.si/goblade/)): blade template engine for Go with built-in formatting helpers.
+- [`laravel-go-credit-card`](https://github.com/bowerbird-si/laravel-go-credit-card) ([docs](https://oss.bowerbird.si/go-credit-card/)): credit card validation paired with currency formatting at checkout.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
