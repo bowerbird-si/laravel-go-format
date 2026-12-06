@@ -1,6 +1,8 @@
 # Strings
 
-Use the str package for Laravel's Unicode-aware slugs, case transforms, display-width limits, Stringable chains and regex helpers, plus arr for array lookups and joins.
+Laravel `Str` slugs, case transforms, display-width limits, `Stringable` chains, regex helpers, and `arr` lookups in Go.
+
+Use the `str` package for Unicode-aware string helpers and `arr` for Laravel array lookups and joins.
 
 ## Slugs and transliteration
 

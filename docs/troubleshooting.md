@@ -2,6 +2,21 @@
 
 Common pitfalls with PHP vs ICU rounding, pre-scaled percentages, SlugOptions zero values, PhpArray vs stdClass, Carbon locales and template helpers.
 
+## Error reference (`format.Error` and sentinels)
+
+Match errors from any subpackage with `errors.Is(err, format.Err...)` or inspect `(*format.Error).Kind()`:
+
+| Sentinel | `ErrorKind` | When it happens | Fix |
+| --- | --- | --- | --- |
+| `format.ErrInvalidArgument` | `KindInvalidArgument` | Invalid format specifier, locale ID, timezone, regex delimiter, zero step in `number.Pairs`, or invalid date string | Validate format/locale inputs before calling or inspect `err.Error()` |
+| `format.ErrTypeError` | `KindTypeError` | Incompatible `php.PhpValue` kind passed to a PHP helper | Pass a typed `format.PhpNumber` or `php.PhpValue` |
+| `format.ErrArgumentCount` | `KindArgumentCount` | Too few arguments for a `php.Sprintf` / `php.Vsprintf` format string | Supply an argument for every placeholder |
+| `format.ErrJSONException` | `KindJSONException` | Non-finite float, invalid UTF-8 without substitution flag, or depth overflow in `php.JSONEncode` | Pass JSON flags (such as partial-output flags) or sanitize inputs |
+| `format.ErrArrayIndexOverflow` | `KindArrayIndexOverflow` | Appending to a `*php.PhpArray` whose highest integer key is `math.MaxInt64` | Use string keys or bounded indexes |
+| `format.ErrUnsupported` | `KindUnsupported` | Unsupported regex modifier, encoding, or ICU locale rule set | Check supported flags/locales or use Go-native alternatives |
+| `format.ErrLimitExceeded` | `KindLimitExceeded` | Output exceeded `Limits.MaxOutputBytes`, collection exceeded item limit, or regex exceeded budget | Raise `Limits` deliberately or paginate input |
+| `format.ErrWriteFailed` | `KindWriteFailed` | Underlying `io.Writer` returned an error during `php.Fprintf` / write | Inspect the underlying writer error |
+
 ## `number.Format` and `php.NumberFormat` round halves differently
 
 **Symptom:** `number.Format(format.Float(2.5), number.WithPrecision(0))` returns `"2"` and `number.Abbreviate(format.Int(1250000), number.WithPrecision(1))` returns `"1.2M"`, whereas `php.NumberFormat(format.Float(2.5), 0)` returns `"3"` and `php.NumberFormat(format.Float(1.005), 2)` returns `"1.01"`.
