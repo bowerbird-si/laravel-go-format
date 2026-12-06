@@ -123,3 +123,10 @@ go build -tags carbon_locale_all ./...
 **Cause:** Passing a `nil` option, `WithClock(nil)`, `WithTimezone("")`, or an unrecognized IANA timezone name (or running in a minimal container without tzdata) makes `Package(...)` return a registration error during `Register`.
 
 **Fix:** Pass a valid IANA timezone such as `"Europe/Brussels"` or `"UTC"`, and import `_ "time/tzdata"` in distroless containers that lack `/usr/share/zoneinfo`.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the module and register `formatting.Package(...)`.
+- [Migrating from PHP](migrating-from-php.md) — call mapping and key PHP-to-Go semantic differences.
+- [Cookbook](cookbook.md) — compiled recipes covering locales, Carbon periods, and templates.
+- [Parity](parity.md) — tested PHP 8.5 and Laravel 13.45.0 coverage and intentional divergences.

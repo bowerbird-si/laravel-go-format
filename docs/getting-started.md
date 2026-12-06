@@ -133,3 +133,10 @@ The adapter registers 16 helpers in `html/template`. Your own `laravel.Options.V
 ```
 
 Pass a PHP-compatible value (scalar, slice, string-keyed map, `*php.PhpArray`, or `php.AsPhpValue`) to `js`, and place `{{js .State}}` directly in JavaScript expression position without surrounding quotes. All string, number and date helpers return plain `string` values for `html/template` to auto-escape.
+
+## Next steps
+
+- [PHP functions](php-functions.md), [Strings](strings.md), [Numbers](numbers.md), and [Dates](dates.md) — detailed helper reference.
+- [Migrating from PHP](migrating-from-php.md) — lookup table and PHP-to-Go semantic shifts.
+- [Cookbook](cookbook.md) — compiled recipes for standalone Go and Laravel for Go templates.
+- [Troubleshooting](troubleshooting.md) — `format.Error` sentinels, rounding, locales, and `{{js}}` pitfalls.

@@ -2,6 +2,24 @@
 
 Use this lookup table to map PHP and Laravel formatting calls to their Go package and Laravel for Go view helper equivalents.
 
+## Before and after
+
+PHP (Laravel `Str` / `Number` and PHP `number_format`):
+
+```php
+$heading = Str::of('  december_invoice  ')->trim()->headline()->toString();
+$amount = number_format(1234.5, 2);
+$size = Number::fileSize(2560, 1);
+```
+
+Go (`laravel-go-format`):
+
+```go
+heading := str.Of("  december_invoice  ").Trim().Headline().String()
+amount, err := php.NumberFormat(format.Float(1234.5), 2)
+size := number.FileSize(format.Int(2560), number.WithPrecision(1))
+```
+
 ## Call mapping
 
 | PHP / Laravel call | Go equivalent | Laravel for Go view |
@@ -41,3 +59,10 @@ Use this lookup table to map PHP and Laravel formatting calls to their Go packag
 3. **Explicit clock and comparison mode in Carbon.** `carbon.Parse` and `carbon.DiffForHumans` take an explicit reference `carbon.DateTime` rather than reading global mutable test clocks; the `explicitOther` boolean selects `"ago"`/`"from now"` (`false`) vs `"before"`/`"after"` (`true`).
 4. **Go `SlugOptions` zero values.** Passing `str.SlugOptions{Separator: "_"}` leaves `Language == ""`, which disables transliteration. Set `Language: "en"` whenever you want transliteration with custom options.
 5. **Ordered arrays vs maps.** Go maps have no insertion order and `php.Value(map[string]any{...})` sorts keys lexically. Use `php.NewArray()` with `.Insert(...)` whenever PHP array key order matters, and keep `php.NewObject(...)` for PHP `stdClass` objects.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the module and register Laravel for Go view helpers.
+- [PHP functions](php-functions.md), [Strings](strings.md), [Numbers](numbers.md), and [Dates](dates.md) — package-by-package details.
+- [Cookbook](cookbook.md) — compiled recipes for localized invoices, periods, and template helpers.
+- [Troubleshooting](troubleshooting.md) — `format.Error` sentinels, rounding, locale, and timezone fixes.

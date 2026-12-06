@@ -334,3 +334,9 @@ Output rendered for the template above:
 <time>2026-12-06 13:30 (2 hours ago)</time>
 <script>const state = JSON.parse('{\u0022currency\u0022:\u0022EUR\u0022,\u0022draft\u0022:false}');</script>
 ```
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the module and register Laravel view helpers.
+- [Migrating from PHP](migrating-from-php.md) — call mapping and PHP-to-Go differences.
+- [Troubleshooting](troubleshooting.md) — `format.Error` sentinels, rounding, and timezone fixes.
