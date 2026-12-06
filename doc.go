@@ -1,4 +1,8 @@
-// Package format is a Go port of illuminate/support: Laravel's Str, Number, Carbon and PHP formatting helpers, byte for byte, for Go and Laravel for Go. Community package, not affiliated with Laravel.
+// Package format provides the shared PHP number types, errors and resource
+// limits used by the Laravel formatting port.
 //
-// Upstream: https://github.com/illuminate/support
+// Use php for PHP formatting, arr and str for Illuminate Support helpers,
+// number for ICU-backed number formatting, carbon for dates, and js for
+// Laravel's Js::from. These packages do not require a Laravel application.
+// The laravel adapter registers view helpers in Laravel for Go.
 package format

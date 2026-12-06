@@ -1,39 +1,44 @@
 # laravel-go-format
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-format/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20133%2C206%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-format/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Go port of [`illuminate/support`](https://github.com/illuminate/support): Laravel's Str, Number, Carbon and PHP formatting helpers, byte for byte, for Go and Laravel for Go. Community package, not affiliated with Laravel.
-
-It aims to produce the same output as the PHP package on Laravel for Go, and is tested against fixtures
-that PHP itself generates.
-
-**Status:** in development, not released yet.
+Go port of [`illuminate/support`](https://github.com/illuminate/support): format strings, numbers, dates and JavaScript values in Go and Laravel for Go.
 
 ## Quick start
 
+This module is pre-release. Use a commit of the repository that contains the
+implementation in place of `<commit>`.
+
 ```sh
-go get github.com/bowerbird-si/laravel-go-format
+go get github.com/bowerbird-si/laravel-go-format@<commit>
 ```
 
 ```go
-package format_test
+package main
 
 import (
 	"fmt"
 
-	"github.com/bowerbird-si/laravel-go-format"
+	format "github.com/bowerbird-si/laravel-go-format"
+	"github.com/bowerbird-si/laravel-go-format/php"
+	"github.com/bowerbird-si/laravel-go-format/str"
 )
 
-// The quick start: the README shows this example, and CI runs it.
-func Example() {
-	fmt.Println(format.Version != "")
-	// Output: true
+func main() {
+	slug := str.Slug("Café & tea")
+	amount, err := php.NumberFormat(format.Float(1234.5), 2)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(slug, amount)
+	// cafe-tea 1,234.50
 }
 ```
 
-The same code is in [`example_test.go`](example_test.go); CI compiles it, and runs it when it has an `// Output:` line.
+CI runs the same calls in [the quick start example](example_test.go).
 
 ## PHP parity
 
@@ -42,29 +47,39 @@ Follows [illuminate/support](https://github.com/illuminate/support) 13.39.0 (com
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 472 | 0 | 0 | 472 | 133,206 | 2026-12-06 |
+| core | 472 | 469 | 2 | 1 | 133,206 | 2026-12-06 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
+The matrix covers the formatting inventory pinned from `laravel-rust-format`.
+Framework runtime hooks such as `Str::createUuidsUsing`, `Str::createUuidsNormally`,
+and `Str::freezeUuids` are outside that inventory.
+
+The table shows the pinned owner's declared count. The Go tests replay
+171,153 fixture results from 26 groups across the three PHP and ICU runtimes.
+
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- UUIDv7 increments entropy by one within a millisecond. The PHP library can use random increments.
+- Go's Stringable methods are static. There is no runtime `Str::macro` registry.
+- Custom Carbon translation catalogs are not available. The [parity guide](docs/parity.md) also explains regex and Markdown scope.
 
 ## Installation and configuration
 
-See the [guide](docs/index.md).
+The core packages do not import Laravel. The optional [view adapter](docs/getting-started.md#laravel-views)
+registers helpers with Laravel for Go 0.2.0. It uses the app clock and UTC by default.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Module | Framework | Go |
 | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-format` | none | 1.27 |
+| `github.com/bowerbird-si/laravel-go-format` | `go.laravel.com` v0.2.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-2 tests · 133,206 PHP fixtures (counted by `kit readme`)
+54 tests · 133,206 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

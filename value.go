@@ -140,11 +140,43 @@ func FromNumericString(input string) (PhpNumber, bool) {
 		return PhpNumber{}, false
 	}
 	if !strings.ContainsAny(prefix, ".eE") {
-		if v, err := strconv.ParseInt(prefix, 10, 64); err == nil {
-			endsWS := len(input) > 0 && IsPHPWhitespace(input[len(input)-1])
-			if v != math.MinInt64 || !endsWS {
-				return Int(v), true
+		neg := false
+		digits := prefix
+		if len(digits) > 0 && (digits[0] == '+' || digits[0] == '-') {
+			neg = digits[0] == '-'
+			digits = digits[1:]
+		}
+		for len(digits) > 0 && digits[0] == '0' {
+			digits = digits[1:]
+		}
+		if len(digits) == 0 {
+			return Int(0), true
+		}
+		if len(digits) <= 19 {
+			var mag uint64
+			for i := 0; i < len(digits); i++ {
+				mag = mag*10 + uint64(digits[i]-'0')
 			}
+			if !neg && mag <= math.MaxInt64 {
+				return Int(int64(mag)), true
+			}
+			if neg && mag <= uint64(math.MaxInt64)+1 {
+				if mag == uint64(math.MaxInt64)+1 {
+					endsWS := len(input) > 0 && IsPHPWhitespace(input[len(input)-1])
+					if !endsWS {
+						return Int(math.MinInt64), true
+					}
+				} else {
+					return Int(-int64(mag)), true
+				}
+			}
+		}
+		// Any integer with more than 309 significant decimal digits overflows IEEE 754 float64 to ±Inf.
+		if len(digits) > 309 {
+			if neg {
+				return Float(math.Inf(-1)), true
+			}
+			return Float(math.Inf(1)), true
 		}
 	}
 	f, err := strconv.ParseFloat(prefix, 64)

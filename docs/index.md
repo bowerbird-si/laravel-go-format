@@ -1,9 +1,15 @@
-# laravel-go-format
+# laravel-go-format guide
 
-Go port of [`illuminate/support`](https://github.com/illuminate/support): go port of illuminate/support: Laravel's Str, Number, Carbon and PHP formatting helpers, byte for byte, for Go and Laravel for Go. Community package, not affiliated with Laravel.
+Format strings, numbers, dates and JavaScript values with Go APIs that follow the tested PHP and Laravel behavior.
 
-| If you want to… | Read |
-| --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
-| Find the Go equivalent of a PHP call | [Migrating from PHP](migrating-from-php.md) |
+Use the core packages in any Go program. Add the Laravel adapter to call the helpers in `html/template` views.
+
+- [Getting started](getting-started.md)
+- [Migrating from PHP](migrating-from-php.md)
+- [PHP functions and JavaScript](php-functions.md)
+- [Strings](strings.md)
+- [Numbers](numbers.md)
+- [Dates](dates.md)
+- [Parity and differences](parity.md)
+
 Community package, not affiliated with Laravel.

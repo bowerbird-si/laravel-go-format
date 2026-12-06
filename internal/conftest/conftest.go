@@ -195,7 +195,7 @@ func (v V) Get(key string) (V, bool) {
 	return V{}, false
 }
 
-// SameAs compares two V values using PHP conformance equality (exact float bits, NaN==NaN, error class match).
+// SameAs compares two V values using PHP conformance equality (exact float bits, NaN==NaN, exact error class and message).
 func (v V) SameAs(other V) bool {
 	if v.Kind != other.Kind {
 		return false
@@ -235,7 +235,7 @@ func (v V) SameAs(other V) bool {
 		}
 		return true
 	case KindError:
-		return v.ErrClass == other.ErrClass
+		return v.ErrClass == other.ErrClass && v.ErrMsg == other.ErrMsg
 	default:
 		return false
 	}

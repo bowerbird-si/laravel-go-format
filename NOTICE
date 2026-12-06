@@ -1,4 +1,4 @@
-laravel-rust-format
+laravel-go-format
 Copyright (c) 2026 Bowerbird SI. MIT License (see LICENSE).
 
 This software reproduces the output of, and includes code ported from or data generated from,
@@ -6,7 +6,7 @@ the following projects. Their licence notices follow.
 
 --------------------------------------------------------------------------------
 Laravel (laravel/framework, illuminate/support, illuminate/collections): Str, Number, Pluralizer,
-Arr and Collection joining
+Arr and Collection joining (principally str/, number/, and arr/)
 https://github.com/laravel/framework
 Copyright (c) Taylor Otwell
 MIT License
@@ -17,23 +17,31 @@ https://github.com/briannesbitt/Carbon
 Copyright (C) Brian Nesbitt
 English strings (src/Carbon/Lang/en.php) by Milos Sakovic, Paul and Pete Scopes (pdscopes).
 The per-language authors from Carbon's src/Carbon/Lang files are credited in the generated
-crates/core/src/carbon/locale/data.rs and crates/core/src/carbon/locale/data_all.rs headers.
+carbon/locale_data.go and carbon/locale_data_all.go headers.
 MIT License
 
 --------------------------------------------------------------------------------
-Doctrine Inflector (doctrine/inflector): English pluralization rules
+Doctrine Inflector (doctrine/inflector): English pluralization rules (str/plural_tables.go)
 https://github.com/doctrine/inflector
 Copyright (c) 2006-2015 Doctrine Project
 MIT License
 
 --------------------------------------------------------------------------------
-Portable ASCII (voku/portable-ascii): transliteration tables used by Str::ascii and Str::slug
+Portable ASCII (voku/portable-ascii): transliteration tables used by Str::ascii and Str::slug (str/ascii_tables.go)
 https://github.com/voku/portable-ascii
 Copyright (C) 2019 Lars Moelleken
 MIT License
 
 --------------------------------------------------------------------------------
-The MIT License text that applies to each of the above:
+Direct Go dependencies under the MIT License:
+- github.com/dlclark/regexp2 v1.11.5 (regex compatibility in str/). Copyright (c) Doug Clark.
+  https://github.com/dlclark/regexp2
+- github.com/yuin/goldmark v1.7.17 (Markdown in str/). Copyright (c) 2019 Yusuke Inuzuka.
+  https://github.com/yuin/goldmark
+- go.laravel.com v0.2.0 (optional laravel/ view adapter). Copyright (c) Laravel Holdings Inc.
+  https://github.com/laravel/go-framework
+
+The MIT License text that applies to the MIT-licensed projects above:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -51,8 +59,9 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Unicode Character Database 15.0 and 16.0: case, categories, and Script_Extensions.
-ICU/CLDR 72.1 and 76.1: currency, locale patterns, locale spellout, ordinal, plural and parsing data.
+Unicode Character Database 15.0 and 16.0: case, categories, and Script_Extensions (str/).
+ICU/CLDR 72.1 and 76.1: currency, locale patterns, locale spellout, ordinal,
+plural and parsing data (number/data/).
 Copyright (c) 1991-2026 Unicode, Inc.
 Unicode License v3: https://www.unicode.org/license.txt
 ICU licence and third-party notices: https://unicode-org.github.io/icu/userguide/icu/license.html
@@ -61,22 +70,71 @@ PHP 8.4.27 public API measurements: mbstring display widths and HTML translation
 https://www.php.net/license/3_01.txt
 The Python standard library's HTML5 entity names (PSF License) nominate aliases tested by PHP.
 
-Comrak 0.57.0 powers the optional Markdown helpers.
-Copyright (c) 2017–2025, Comrak contributors. BSD-2-Clause.
-See COPYING in the upstream distribution for the licence and additional notices.
-https://github.com/kivikakk/comrak/blob/v0.57.0/COPYING
+--------------------------------------------------------------------------------
+github.com/google/uuid v1.6.0 (UUID generation in str/). BSD-3-Clause.
+https://github.com/google/uuid
 
-getrandom powers the optional random helpers and is licensed under MIT or Apache-2.0.
-Copyright (c) 2018-2026 The rust-random Project Developers
-Copyright (c) 2014 The Rust Project Developers
-See LICENSE-MIT and LICENSE-APACHE in the upstream distribution.
-https://github.com/rust-random/getrandom
+Copyright (c) 2009,2014 Google Inc. All rights reserved.
 
-PCRE2 10.46 is bundled with the pcre2-sys dependency for static builds and carries
-a BSD licence, with separate notices for the JIT component. The copyright and licence
-terms are included in pcre2-sys's upstream distribution.
-https://github.com/PCRE2Project/pcre2/blob/pcre2-10.46/LICENCE
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
 
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+golang.org/x/text v0.44.0 (Unicode text processing). BSD-3-Clause.
+https://go.googlesource.com/text
+
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
 League CommonMark 2.10.7, Ramsey UUID 4.9.4 and Symfony UID 8.1.9 are PHP oracle
 dependencies under the MIT licence.
 
