@@ -1,0 +1,85 @@
+# The package's home page on oss.bowerbird.si (the docs site reads it at a pinned commit). The docs overview is
+# docs/index.md. Keep the claims in step with the README; every example here is checked against it.
+
+tagline = "Laravel's formatting, byte for byte, in Go."
+lead = "Keep the same slugs, labels, amounts and dates when you move code or templates from PHP Laravel to Go. Go's `fmt.Sprintf(\"%.2f\", 1.005)` prints `1.00`; PHP's `number_format(1.005, 2)` prints `1.01`, and so does this module."
+install = "go get github.com/bowerbird-si/laravel-go-format@v0.1.0"
+
+[[feature]]
+title = "PHP is the oracle"
+text = "The test suite replays 171,153 fixture results from `illuminate/support` 13.39.0 across PHP 8.4/8.5 and ICU 72/76 so Go matches PHP string bytes and rounding."
+
+[[feature]]
+title = "Str, Number, Carbon and PHP"
+text = "`str`, `number`, `carbon`, `php`, `arr` and `js` subpackages cover slugs, display-width truncation, ICU decimals and currencies, Carbon dates and intervals, `sprintf`, `number_format` and `Js::from`."
+
+[[feature]]
+title = "Laravel for Go view helpers"
+text = "Register `laravel.Package(...)` once to expose 16 `html/template` helpers such as `number_currency`, `str_slug`, `carbon_diff_for_humans` and `js`."
+
+[[feature]]
+title = "Core without the framework"
+text = "The core packages have no Laravel dependency, and `number.Locale` and `carbon.DateTime` are value-scoped so concurrent requests never share mutable globals."
+
+[[example]]
+title = "The traps it removes"
+text = "Go's defaults and PHP's disagree on rounding, float output, display width and transliteration."
+lang = "go"
+code = """
+import (
+	"fmt"
+	"time"
+
+	format "github.com/bowerbird-si/laravel-go-format"
+	"github.com/bowerbird-si/laravel-go-format/carbon"
+	"github.com/bowerbird-si/laravel-go-format/number"
+	"github.com/bowerbird-si/laravel-go-format/php"
+	"github.com/bowerbird-si/laravel-go-format/str"
+)
+
+fmt.Sprintf("%.2f", 1.005)                         // "1.00"
+php.NumberFormat(format.Float(1.005), 2)           // "1.01", nil
+php.Echo(0.1 + 0.2)                                // "0.3"
+
+str.Limit("東京", 2)                               // "東..."
+str.Slug("Café Mañana & Co.")                      // "cafe-manana-co"
+str.Plural("criterion", format.Int(2))             // "criteria"
+
+number.FileSize(format.Int(1000))                  // "1 KB"
+number.Currency(format.Float(1234.5), "JPY")       // "¥1,234", true
+
+date := carbon.FromTime(time.Date(2026, 12, 3, 14, 30, 7, 0, time.UTC))
+carbon.Format(date, "l jS F")                      // "Thursday 3rd December"
+"""
+
+[[example]]
+title = "In a Laravel for Go template"
+text = "With `laravel.Package(...)` registered, `html/template` views read like Blade."
+lang = "html"
+code = """
+<p>{{number_format .Total 2}} | {{str_plural "criterion" 2}}</p>
+<p>{{number_currency .Total "EUR"}} ({{number_percentage .TaxRate 1}})</p>
+<time>{{carbon_diff_for_humans .IssuedAt}}</time>
+<script>const state = {{js .State}};</script>
+"""
+
+[[example]]
+title = "Relative dates, the Carbon way"
+text = "Carbon separates wording relative to the clock (`explicitOther = false`) from wording relative to another date (`explicitOther = true`)."
+lang = "go"
+code = """
+now := carbon.FromTime(time.Date(2026, 12, 3, 14, 30, 0, 0, time.UTC))
+created := carbon.FromTime(time.Date(2026, 11, 3, 14, 30, 0, 0, time.UTC))
+soon := carbon.FromTime(time.Date(2027, 1, 2, 14, 30, 0, 0, time.UTC))
+seen := carbon.FromTime(time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC))
+
+// $created->diffForHumans()
+carbon.DiffForHumans(created, now, false)                                      // "1 month ago"
+// Carbon counts calendar months: 30 days ahead is still weeks.
+carbon.DiffForHumans(soon, now, false)                                         // "4 weeks from now"
+// $created->diffForHumans($soon)
+carbon.DiffForHumans(created, soon, true)                                      // "1 month before"
+// Short units and multi-part joined phrasing
+carbon.DiffForHumans(seen, now, false, carbon.HumanOptions{Short: true})       // "2h ago"
+carbon.DiffForHumans(seen, now, false, carbon.HumanOptions{Parts: 2, Join: true}) // "2 hours and 30 minutes ago"
+"""

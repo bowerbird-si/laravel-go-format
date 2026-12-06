@@ -1,21 +1,71 @@
 # PHP functions and JavaScript
 
-Use the php package when you need PHP byte strings, array values, rounding, string formatting or JSON behavior in Go.
+Use the php package for PHP byte strings, ordered PhpArray values, rounding, sprintf, preg_split and JSON, and js.From for Laravel's Js::from expressions.
 
-Use `php.NumberFormat` for PHP's rounding and digit grouping, and
-`php.Sprintf` for PHP format strings. Use `php.NewArray` and
-`php.StringKey` or `php.IntKey` when you need PHP array order or mixed keys.
-A Go map does not preserve insertion order.
+## Ordered PHP arrays vs Go maps
 
-`php.PregSplit` returns byte strings. Use `php.PregSplitWith` for limit and
-capture flags. Offsets count bytes even with the `u` modifier, which rejects
-malformed UTF-8. The matcher supports a subset of PCRE2 and bounds match
-time. Invalid patterns and exhausted budgets return errors.
+PHP arrays preserve insertion order and allow mixed integer and string keys, whereas Go maps have randomized iteration order.
 
-Operations that accept `format.Limits` can constrain output bytes and
-collection size. The defaults are 8 MiB and 100,000 items. Traversal of
-nested PHP arrays is limited to 512 levels.
+- **`php.NewArray(items...)`** creates an ordered PHP array (`php.KindArray`). Call `a.Append(v)` for sequential integer keys and `a.Insert(php.StringKey("k"), v)` or `a.Insert(php.IntKey(0), v)` for explicit key order.
+- **`php.NewObject(entries...)`** creates a PHP `stdClass` (`php.KindObject`) whose keys are normalized to strings. Note that `arr.Accessible` and `arr.Get` treat `KindObject` as a non-array, just like PHP's `Arr::accessible(new stdClass())`.
+- **`php.Value(goMap)`** converts a `map[string]T` into a `KindArray` with keys sorted **lexically**, not in insertion order.
 
-`js.From(value, php.JSONNone, 512)` returns a Laravel `Js::from` JavaScript
-expression. In Laravel views, use `{{js .Data}}` for the template-safe
-expression. Use `php.JSONEncode` when you need JSON, not an expression.
+```go
+ordered := php.NewArray()
+ordered.Insert(php.StringKey("sort"), "created_at")
+ordered.Insert(php.StringKey("page"), 2)
+
+query, err := php.HTTPBuildQuery(ordered)
+// "sort=created_at&page=2"
+```
+
+Use `php.TryValue(x)` instead of `php.Value(x)` on untrusted or deeply nested Go structures so values exceeding `format.ArrayDepthLimit` (`512`) return `format.ErrLimitExceeded` instead of panicking.
+
+## Numbers and rounding (`NumberFormat` and `Round`)
+
+- `php.NumberFormat(n, decimals)` uses PHP's `.` decimal point, `,` thousands separator, and half-away-from-zero rounding (`1.005` -> `"1.01"`, `2.5` -> `"3"`).
+- `php.NumberFormatWith(n, decimals, point, separator)` selects custom separators; `php.NumberFormatWithLimits(...)` adds an output byte budget.
+- `php.Round(n, precision)` uses `php.HalfAwayFromZero`; `php.RoundWith(n, precision, mode)` supports all 8 PHP 8.4 rounding modes (`HalfAwayFromZero`, `HalfTowardsZero`, `HalfEven`, `HalfOdd`, `PositiveInfinity`, `NegativeInfinity`, `TowardsZero`, `AwayFromZero`).
+- `php.Echo(x)` formats floats, booleans and scalars the way PHP's `echo` / `(string)` cast does (`0.1 + 0.2` -> `"0.3"`).
+
+## `Sprintf` and string/byte utilities
+
+`php.Sprintf` (and `SprintfBytes`, `SprintfWithLimits`, `SprintfPHP85`, `Fprintf`, `Printf`, `Vprintf`) follow PHP's format specification, including positional argument swapping:
+
+```go
+line, err := php.Sprintf("%2$s: %1$04d", 42, "Invoice")
+// "Invoice: 0042"
+```
+
+Common PHP string, HTML, URL and encoding helpers are available in `php`:
+
+- **Trimming and slicing:** `Trim`, `Ltrim`, `Rtrim` (plus `*With`), `Substr`, `MbSubstr`, `MbStrlen`, `MbStrwidth`, `MbStrimwidth`, `StrPad`, `MbStrPad`, `StrRepeat`, `Wordwrap`, `Strrev`.
+- **Splitting and replacing:** `Explode`, `Implode`, `StrReplace`, `StrIreplace`, `Strtr`, `ReplaceLongest`.
+- **HTML and URLs:** `E`, `EWith`, `Htmlspecialchars`, `HTMLEntities`, `StripTags`, `Nl2br`, `Addslashes`, `Stripslashes`, `Urlencode`, `Rawurlencode`, `HTTPBuildQuery`, `Base64Encode`, `Base64Decode`, `Bin2hex`, `CRC32`.
+
+## `PregSplit` and bounded regex budgets
+
+`php.PregSplit` returns `[]php.SplitPart` where each `Text` is `[]byte`. Use `php.PregSplitWith` with `php.SplitOptions{Limit, Flags}` and PHP's flag constants (`PREG_SPLIT_NO_EMPTY`, `PREG_SPLIT_DELIM_CAPTURE`, `PREG_SPLIT_OFFSET_CAPTURE`):
+
+```go
+parts, err := php.PregSplitWith("/[,;]+/", "alpha,,beta;gamma", php.SplitOptions{
+	Flags: php.PREG_SPLIT_NO_EMPTY | php.PREG_SPLIT_OFFSET_CAPTURE,
+})
+// parts[0]: "alpha" @ 0, parts[1]: "beta" @ 7, parts[2]: "gamma" @ 12
+```
+
+- Offsets are always **byte offsets**, even when the pattern includes the `/u` modifier (which validates UTF-8 and rejects malformed byte sequences).
+- The matcher supports a bounded PCRE2 subset and caps match time, output bytes and item counts (`format.DefaultLimits()`). Pass `php.PregSplitWithLimits` to enforce tighter budgets; exceeded budgets return `format.ErrLimitExceeded`.
+
+## JSON and `js.From` (Laravel `Js::from` / Blade `@js`)
+
+Use `php.JSONEncode` / `php.JSONEncodeWith` / `php.JSONDecode` when you need raw JSON text.
+
+Use `js.From(value, php.JSONNone, 512)` when you need a JavaScript expression safe to embed directly inside HTML `<script>` blocks or event attributes, matching Laravel's `Js::from($value)->toHtml()`:
+
+```go
+expr, err := js.From(ordered, php.JSONNone, 512)
+// `JSON.parse('{\u0022sort\u0022:\u0022created_at\u0022,\u0022page\u0022:2}')`
+```
+
+`js.From` automatically enables `php.JSONBlade | php.JSONUnescapedUnicode | php.JSONThrowOnError` so quotes, angle brackets and ampersands are hex-escaped (`\u0022`, `\u003C`, `\u003E`, `\u0026`). In Laravel for Go views, `{{js .State}}` wraps `js.From` as `template.JS` — place it directly in JavaScript expression position without surrounding quotes.
