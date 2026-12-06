@@ -1,0 +1,116 @@
+<ul>
+  <li>{{ 1234.5|number_format(decimals=2, dec_point=",", thousands_sep=narrow_space) }}</li>
+  <li>{{ 3.5|php_round }}</li>
+  <li>{{ (-0.4)|php_round|php_echo }}</li>
+  <li>{{ 1e15|php_round|php_echo }}</li>
+  <li>{{ " 1e20 "|php_echo }}</li>
+  <li>{{ "apple"|ucfirst }}</li>
+  <li>{{ "Apple"|php_lcfirst }}</li>
+  <li>{{ "red-apple"|php_ucwords("-") }}</li>
+  <li>{{ "ÉTÉ"|php_strtolower }}</li>
+  <li>{{ "été"|php_strtoupper }}</li>
+  <li>{{ "hello world"|str_limit(7, end=" <…>", preserve_words=true) }}</li>
+  <li>{{ "one two three"|str_words(words=2, end="!") }}</li>
+  <li>{{ "Für Café @ Home"|str_slug(separator="_", language="de") }}</li>
+  <li>{{ "Für Café"|str_ascii(language="de") }}</li>
+  <li>{{ "éTé à PARIS"|str_title }}</li>
+  <li>{{ "first_name"|str_headline }}</li>
+  <li>{{ "été"|str_ucfirst }}</li>
+  <li>{{ "Été"|str_lcfirst }}</li>
+  <li>{{ "été"|str_upper }}</li>
+  <li>{{ "ÉTÉ"|str_lower }}</li>
+  <li>{{ "city"|str_plural(count="1234", prepend_count=true) }}</li>
+  <li>{{ "children"|str_singular }}</li>
+  <li>{{ plural(word="octopus", count=2) }}</li>
+  <li>{{ 1200.5|number_format_intl(precision=3, max_precision=2) }}</li>
+  <li>{{ 1536|number_file_size(precision=1) }}</li>
+  <li>{{ 2.5|number_percentage(1) }}</li>
+  <li>{{ -1234.5|number_currency(code="CHF", precision=1) }}</li>
+  <li>{{ 999.5|number_abbreviate }}</li>
+  <li>{{ 1500|number_for_humans(precision=1) }}</li>
+  <li>{{ 21|number_ordinal }}</li>
+  <li>{{ zoned|carbon_format(format="Y-m-d H:i T e") }}</li>
+  <li>{{ offset|carbon_iso8601 }}</li>
+  <li>{{ timestamp|carbon_iso_string }}</li>
+  <li>{{ civil_date|carbon_date_string }}</li>
+  <li>{{ zoned|diff_for_humans(other=other, parts=2, join=true) }}</li>
+  <li>{{ markup|str_upper }}</li>
+  <li>{{ missing|number_format }}</li>
+  <li>{{ none|carbon_format }}</li>
+  <li>{{ "id:42"|str_after(":") }}</li>
+  <li>{{ "a:b:c"|str_after_last(":") }}</li>
+  <li>{{ "id:42"|str_before(":") }}</li>
+  <li>{{ "a:b:c"|str_before_last(":") }}</li>
+  <li>{{ "[a][b]"|str_between("[", "]") }}</li>
+  <li>{{ "[a][b]"|str_between_first("[", "]") }}</li>
+  <li>{{ "user name"|str_camel }}</li>
+  <li>{{ "UserName"|str_snake(delimiter=".") }}</li>
+  <li>{{ "user name"|str_studly }}</li>
+  <li>{{ "UserName"|str_kebab }}</li>
+  <li>{{ "abcdef"|str_mask("*", 1, length=3) }}</li>
+  <li>{{ "猫"|str_pad_left(3, "-") }}</li>
+  <li>{{ "猫"|str_pad_right(3, "-") }}</li>
+  <li>{{ "猫"|str_pad_both(4, "-") }}</li>
+  <li>{{ "Été"|str_replace("é", "x", case_sensitive=false) }}</li>
+  <li>{{ " one\t  two "|str_squish }}</li>
+  <li>{{ "one two"|str_word_wrap(4, " / ") }}</li>
+  <li>{{ "notes from the road"|str_apa }}</li>
+  <li>{{ "ada lovelace"|str_initials(capitalize=true) }}</li>
+  <li>{{ "ID-42"|str_match("/ID-([0-9]+)/") }}</li>
+  <li>{{ "ID-42"|str_is_match("/^ID-/") }}</li>
+  <li>{{ "blue blue"|str_replace_matches("/blue/", "red", limit=1) }}</li>
+  <li>{{ "**hello**"|str_markdown }}</li>
+  <li>{{ "**hello**<br>"|str_inline_markdown(html_input="strip") }}</li>
+  <li>{{ 100000|number_spell(locale="en_IN") }}</li>
+  <li>{{ 123|number_spell_ordinal }}</li>
+  <li>{{ 1234.5|number_format_intl(locale="fr") }}</li>
+  <li>{{ 12.5|number_percentage(1, locale="fr") }}</li>
+  <li>{{ 1234.5|number_currency("EUR", locale="fr") }}</li>
+  <li>{{ 21|number_ordinal(locale="en_GB") }}</li>
+  <li>{{ zoned|carbon_iso_format("LLLL", locale="fr") }}</li>
+  <li>{{ zoned|carbon_translated_format("l j F", locale="fr") }}</li>
+  <li>{{ zoned|carbon_calendar(other, locale="fr") }}</li>
+  <li>{{ zoned|carbon_diff_for_humans_in(other, locale="fr") }}</li>
+  <li>{{ "<b>line</b>\nnext"|php_nl2br(is_xhtml=false) }}</li>
+  <li>{{ "x"|php_str_pad(4, "-", side=2) }}</li>
+  <li>{{ "one two"|php_wordwrap(4, " / ") }}</li>
+  <li>{{ "<b>bold</b><i>italic</i>"|php_strip_tags(["b"]) }}</li>
+  <li>{{ missing|str_match }}</li>
+  <li>{{ none|carbon_calendar }}</li>
+  <li>{{ "abc-chat-cab"|php_trim("a..c") }}</li>
+  <li>{{ "___hello___"|php_ltrim("_") }}</li>
+  <li>{{ "___hello___"|php_rtrim(characters="_") }}</li>
+  <li>{{ [12, false, "café"]|php_implode("/") }}</li>
+  <li>{{ "a,b,c"|php_explode(",", limit=2)|join("+") }}</li>
+  <li>{{ ["0", "00", false, 4]|php_array_filter|php_json_encode }}</li>
+  <li>{{ {"z": "0", "b": "é", "a": 4}|php_array_filter|php_array_values|php_implode(":") }}</li>
+  <li>{{ "👋/"|php_json_encode(flags=64, unescaped_unicode=true) }}</li>
+  <li>{{ "%2$s %1$04d"|php_sprintf(7, "café") }}</li>
+  <li>{{ "%s=%d"|php_vsprintf({"label": "id", "n": 42}) }}</li>
+  <li>{{ "CAFÉ"|str_contains(["", "Fé"], ignore_case=true) }}</li>
+  <li>{{ "été"|str_starts_with(["", "é"]) }}</li>
+  <li>{{ "été"|str_ends_with("") }}</li>
+  <li>{{ "hello"|php_str_starts_with("") }}</li>
+  <li>{{ "a猫b"|str_substr(-2, -1) }}</li>
+  <li>{{ "a猫b"|str_length }}</li>
+  <li>{{ "3 x 12"|str_match_all("/([0-9]+)|x/")|join(":") }}</li>
+  <li>{{ "aba"|str_replace(["a", "b"], ["b", "c"]) }}</li>
+  <li>{{ "x-y"|str_replace_matches(["/x/", "/y/"], ["z"]) }}</li>
+  <li>{{ 0|carbon_format("Y-m-d H:i e", tz="Europe/Brussels") }}</li>
+  <li>{{ "item "|str_append(7, true, none) }}</li>
+  <li>{{ "end"|str_prepend("first ", "second ") }}</li>
+  <li>{{ 2560|number_file_size(1, locale="fr") }}</li>
+  <li>{{ 1250|number_abbreviate(max_precision=2, locale="fr") }}</li>
+  <li>{{ 1250|number_for_humans(precision=2, locale="fr") }}</li>
+  <li>{{ 1234.5|number_currency("0") }}</li>
+  <li>{{ "2024-02-29 12:45:07"|carbon_parse(tz="Europe/Paris")|carbon_format("Y-m-d H:i T") }}</li>
+  <li>{{ "2024-02"|carbon_create_from_format("!Y-m")|carbon_date_string }}</li>
+  <li>{{ zoned|carbon_date_time_string("minute") }}</li>
+  <li>{{ zoned|carbon_iso_string(keep_offset=true) }}</li>
+  <li>{{ zoned|diff_for_humans(other="2026-07-14T11:30:00+02:00", locale="fr", parts=2, join=true) }}</li>
+  <li>{{ [script_payload]|js_from }}</li>
+  <li>{{ {}|js_from }}</li>
+  <li>{{ [[1], [2]]|blade_json(128, 4) }}</li>
+  <li>{{ script_payload|blade_json }}</li>
+  <li>{{ markup|php_e }}</li>
+</ul>

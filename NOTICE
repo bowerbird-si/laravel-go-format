@@ -1,0 +1,91 @@
+laravel-rust-format
+Copyright (c) 2026 Bowerbird SI. MIT License (see LICENSE).
+
+This software reproduces the output of, and includes code ported from or data generated from,
+the following projects. Their licence notices follow.
+
+--------------------------------------------------------------------------------
+Laravel (laravel/framework, illuminate/support, illuminate/collections): Str, Number, Pluralizer,
+Arr and Collection joining
+https://github.com/laravel/framework
+Copyright (c) Taylor Otwell
+MIT License
+
+--------------------------------------------------------------------------------
+Carbon (nesbot/carbon) 3.15.1: date formats, calendar rules, and language strings
+https://github.com/briannesbitt/Carbon
+Copyright (C) Brian Nesbitt
+English strings (src/Carbon/Lang/en.php) by Milos Sakovic, Paul and Pete Scopes (pdscopes).
+The per-language authors from Carbon's src/Carbon/Lang files are credited in the generated
+crates/core/src/carbon/locale/data.rs and crates/core/src/carbon/locale/data_all.rs headers.
+MIT License
+
+--------------------------------------------------------------------------------
+Doctrine Inflector (doctrine/inflector): English pluralization rules
+https://github.com/doctrine/inflector
+Copyright (c) 2006-2015 Doctrine Project
+MIT License
+
+--------------------------------------------------------------------------------
+Portable ASCII (voku/portable-ascii): transliteration tables used by Str::ascii and Str::slug
+https://github.com/voku/portable-ascii
+Copyright (C) 2019 Lars Moelleken
+MIT License
+
+--------------------------------------------------------------------------------
+The MIT License text that applies to each of the above:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+Unicode Character Database 15.0 and 16.0: case, categories, and Script_Extensions.
+ICU/CLDR 72.1 and 76.1: currency, locale patterns, locale spellout, ordinal, plural and parsing data.
+Copyright (c) 1991-2026 Unicode, Inc.
+Unicode License v3: https://www.unicode.org/license.txt
+ICU licence and third-party notices: https://unicode-org.github.io/icu/userguide/icu/license.html
+
+PHP 8.4.27 public API measurements: mbstring display widths and HTML translation tables.
+https://www.php.net/license/3_01.txt
+The Python standard library's HTML5 entity names (PSF License) nominate aliases tested by PHP.
+
+Comrak 0.57.0 powers the optional Markdown helpers.
+Copyright (c) 2017–2025, Comrak contributors. BSD-2-Clause.
+See COPYING in the upstream distribution for the licence and additional notices.
+https://github.com/kivikakk/comrak/blob/v0.57.0/COPYING
+
+getrandom powers the optional random helpers and is licensed under MIT or Apache-2.0.
+Copyright (c) 2018-2026 The rust-random Project Developers
+Copyright (c) 2014 The Rust Project Developers
+See LICENSE-MIT and LICENSE-APACHE in the upstream distribution.
+https://github.com/rust-random/getrandom
+
+PCRE2 10.46 is bundled with the pcre2-sys dependency for static builds and carries
+a BSD licence, with separate notices for the JIT component. The copyright and licence
+terms are included in pcre2-sys's upstream distribution.
+https://github.com/PCRE2Project/pcre2/blob/pcre2-10.46/LICENCE
+
+League CommonMark 2.10.7, Ramsey UUID 4.9.4 and Symfony UID 8.1.9 are PHP oracle
+dependencies under the MIT licence.
+
+CommonMark 0.31.2 examples (CommonMark spec authors) and cmark-gfm extension examples
+from 0.29.0.gfm.13 (Yuki Izumi and cmark-gfm contributors) are adapted to the JSON fixture
+format under Creative Commons Attribution-ShareAlike 4.0 International.
+https://spec.commonmark.org/0.31.2/
+https://github.com/github/cmark-gfm/blob/0.29.0.gfm.13/test/extensions.txt
+https://creativecommons.org/licenses/by-sa/4.0/
+
+"Laravel" is a trademark of Laravel Holdings Inc. This is a community package; it is not
+affiliated with or endorsed by Laravel or by the Carbon project.

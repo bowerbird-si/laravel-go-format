@@ -1,0 +1,2856 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "illuminate/support"
+version = "13.39.0"
+commit = "3802ddec536f7c2eeb5784478cb98a1262c3002d"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/illuminate/support"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 133206
+source = "github.com/bowerbird-si/laravel-rust-format@16e2c1a95c60fb32c5ee2f37b7d58a9f72be23f7:conformance"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-06
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
+
+[[ability]]
+id = "carbon_calendar.add_centuries"
+upstream = "Carbon calendar: add_centuries"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_centuries_no_overflow"
+upstream = "Carbon calendar: add_centuries_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_centuries_with_overflow"
+upstream = "Carbon calendar: add_centuries_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_days"
+upstream = "Carbon calendar: add_days"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_decades"
+upstream = "Carbon calendar: add_decades"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_decades_no_overflow"
+upstream = "Carbon calendar: add_decades_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_decades_with_overflow"
+upstream = "Carbon calendar: add_decades_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_hours"
+upstream = "Carbon calendar: add_hours"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_microseconds"
+upstream = "Carbon calendar: add_microseconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_millennia"
+upstream = "Carbon calendar: add_millennia"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_millennia_no_overflow"
+upstream = "Carbon calendar: add_millennia_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_millennia_with_overflow"
+upstream = "Carbon calendar: add_millennia_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_milliseconds"
+upstream = "Carbon calendar: add_milliseconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_minutes"
+upstream = "Carbon calendar: add_minutes"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_months"
+upstream = "Carbon calendar: add_months"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_months_no_overflow"
+upstream = "Carbon calendar: add_months_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_months_with_overflow"
+upstream = "Carbon calendar: add_months_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_quarters"
+upstream = "Carbon calendar: add_quarters"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_quarters_no_overflow"
+upstream = "Carbon calendar: add_quarters_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_quarters_with_overflow"
+upstream = "Carbon calendar: add_quarters_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_seconds"
+upstream = "Carbon calendar: add_seconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_span"
+upstream = "Carbon calendar: add_span"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_unit"
+upstream = "Carbon calendar: add_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_weekdays"
+upstream = "Carbon calendar: add_weekdays"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_weeks"
+upstream = "Carbon calendar: add_weeks"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_years"
+upstream = "Carbon calendar: add_years"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_years_no_overflow"
+upstream = "Carbon calendar: add_years_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.add_years_with_overflow"
+upstream = "Carbon calendar: add_years_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.age"
+upstream = "Carbon calendar: age"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.average"
+upstream = "Carbon calendar: average"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.between"
+upstream = "Carbon calendar: between"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.between_excluded"
+upstream = "Carbon calendar: between_excluded"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.between_included"
+upstream = "Carbon calendar: between_included"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.century"
+upstream = "Carbon calendar: century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.closest"
+upstream = "Carbon calendar: closest"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.copy"
+upstream = "Carbon calendar: copy"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.day"
+upstream = "Carbon calendar: day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.day_of_week"
+upstream = "Carbon calendar: day_of_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.day_of_week_iso"
+upstream = "Carbon calendar: day_of_week_iso"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.day_of_year"
+upstream = "Carbon calendar: day_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.days_in_month"
+upstream = "Carbon calendar: days_in_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.days_in_quarter"
+upstream = "Carbon calendar: days_in_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.days_in_year"
+upstream = "Carbon calendar: days_in_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.decade"
+upstream = "Carbon calendar: decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_days"
+upstream = "Carbon calendar: diff_in_days"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_hours"
+upstream = "Carbon calendar: diff_in_hours"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_microseconds"
+upstream = "Carbon calendar: diff_in_microseconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_milliseconds"
+upstream = "Carbon calendar: diff_in_milliseconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_minutes"
+upstream = "Carbon calendar: diff_in_minutes"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_months"
+upstream = "Carbon calendar: diff_in_months"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_quarters"
+upstream = "Carbon calendar: diff_in_quarters"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_seconds"
+upstream = "Carbon calendar: diff_in_seconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_unit"
+upstream = "Carbon calendar: diff_in_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_weekdays"
+upstream = "Carbon calendar: diff_in_weekdays"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_weekend_days"
+upstream = "Carbon calendar: diff_in_weekend_days"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_weeks"
+upstream = "Carbon calendar: diff_in_weeks"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.diff_in_years"
+upstream = "Carbon calendar: diff_in_years"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.dst"
+upstream = "Carbon calendar: dst"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_century"
+upstream = "Carbon calendar: end_of_century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_day"
+upstream = "Carbon calendar: end_of_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_decade"
+upstream = "Carbon calendar: end_of_decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_hour"
+upstream = "Carbon calendar: end_of_hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_millennium"
+upstream = "Carbon calendar: end_of_millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_millisecond"
+upstream = "Carbon calendar: end_of_millisecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_minute"
+upstream = "Carbon calendar: end_of_minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_month"
+upstream = "Carbon calendar: end_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_quarter"
+upstream = "Carbon calendar: end_of_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_second"
+upstream = "Carbon calendar: end_of_second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_unit"
+upstream = "Carbon calendar: end_of_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_week"
+upstream = "Carbon calendar: end_of_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_week_on"
+upstream = "Carbon calendar: end_of_week_on"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.end_of_year"
+upstream = "Carbon calendar: end_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.eq"
+upstream = "Carbon calendar: eq"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.farthest"
+upstream = "Carbon calendar: farthest"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.first_of_month"
+upstream = "Carbon calendar: first_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.first_of_quarter"
+upstream = "Carbon calendar: first_of_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.first_of_year"
+upstream = "Carbon calendar: first_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.gt"
+upstream = "Carbon calendar: gt"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.gte"
+upstream = "Carbon calendar: gte"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.hour"
+upstream = "Carbon calendar: hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_birthday"
+upstream = "Carbon calendar: is_birthday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_century"
+upstream = "Carbon calendar: is_current_century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_day"
+upstream = "Carbon calendar: is_current_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_decade"
+upstream = "Carbon calendar: is_current_decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_hour"
+upstream = "Carbon calendar: is_current_hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_microsecond"
+upstream = "Carbon calendar: is_current_microsecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_millennium"
+upstream = "Carbon calendar: is_current_millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_millisecond"
+upstream = "Carbon calendar: is_current_millisecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_minute"
+upstream = "Carbon calendar: is_current_minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_month"
+upstream = "Carbon calendar: is_current_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_quarter"
+upstream = "Carbon calendar: is_current_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_second"
+upstream = "Carbon calendar: is_current_second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_unit"
+upstream = "Carbon calendar: is_current_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_week"
+upstream = "Carbon calendar: is_current_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_current_year"
+upstream = "Carbon calendar: is_current_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_end_of_day"
+upstream = "Carbon calendar: is_end_of_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_end_of_day_with_interval"
+upstream = "Carbon calendar: is_end_of_day_with_interval"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_end_of_day_with_precision"
+upstream = "Carbon calendar: is_end_of_day_with_precision"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_friday"
+upstream = "Carbon calendar: is_friday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_future"
+upstream = "Carbon calendar: is_future"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_century"
+upstream = "Carbon calendar: is_last_century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_day"
+upstream = "Carbon calendar: is_last_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_decade"
+upstream = "Carbon calendar: is_last_decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_hour"
+upstream = "Carbon calendar: is_last_hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_microsecond"
+upstream = "Carbon calendar: is_last_microsecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_millennium"
+upstream = "Carbon calendar: is_last_millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_millisecond"
+upstream = "Carbon calendar: is_last_millisecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_minute"
+upstream = "Carbon calendar: is_last_minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_month"
+upstream = "Carbon calendar: is_last_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_of_month"
+upstream = "Carbon calendar: is_last_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_quarter"
+upstream = "Carbon calendar: is_last_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_second"
+upstream = "Carbon calendar: is_last_second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_unit"
+upstream = "Carbon calendar: is_last_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_week"
+upstream = "Carbon calendar: is_last_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_last_year"
+upstream = "Carbon calendar: is_last_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_leap_year"
+upstream = "Carbon calendar: is_leap_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_long_iso_year"
+upstream = "Carbon calendar: is_long_iso_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_long_year"
+upstream = "Carbon calendar: is_long_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_monday"
+upstream = "Carbon calendar: is_monday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_century"
+upstream = "Carbon calendar: is_next_century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_day"
+upstream = "Carbon calendar: is_next_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_decade"
+upstream = "Carbon calendar: is_next_decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_hour"
+upstream = "Carbon calendar: is_next_hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_microsecond"
+upstream = "Carbon calendar: is_next_microsecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_millennium"
+upstream = "Carbon calendar: is_next_millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_millisecond"
+upstream = "Carbon calendar: is_next_millisecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_minute"
+upstream = "Carbon calendar: is_next_minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_month"
+upstream = "Carbon calendar: is_next_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_quarter"
+upstream = "Carbon calendar: is_next_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_second"
+upstream = "Carbon calendar: is_next_second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_unit"
+upstream = "Carbon calendar: is_next_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_week"
+upstream = "Carbon calendar: is_next_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_next_year"
+upstream = "Carbon calendar: is_next_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_now_or_future"
+upstream = "Carbon calendar: is_now_or_future"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_now_or_past"
+upstream = "Carbon calendar: is_now_or_past"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_past"
+upstream = "Carbon calendar: is_past"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_century"
+upstream = "Carbon calendar: is_same_century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_day"
+upstream = "Carbon calendar: is_same_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_decade"
+upstream = "Carbon calendar: is_same_decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_hour"
+upstream = "Carbon calendar: is_same_hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_microsecond"
+upstream = "Carbon calendar: is_same_microsecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_millennium"
+upstream = "Carbon calendar: is_same_millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_millisecond"
+upstream = "Carbon calendar: is_same_millisecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_minute"
+upstream = "Carbon calendar: is_same_minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_month"
+upstream = "Carbon calendar: is_same_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_month_with_year"
+upstream = "Carbon calendar: is_same_month_with_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_quarter"
+upstream = "Carbon calendar: is_same_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_quarter_with_year"
+upstream = "Carbon calendar: is_same_quarter_with_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_second"
+upstream = "Carbon calendar: is_same_second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_unit"
+upstream = "Carbon calendar: is_same_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_week"
+upstream = "Carbon calendar: is_same_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_same_year"
+upstream = "Carbon calendar: is_same_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_saturday"
+upstream = "Carbon calendar: is_saturday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_start_of_day"
+upstream = "Carbon calendar: is_start_of_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_start_of_day_with_interval"
+upstream = "Carbon calendar: is_start_of_day_with_interval"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_start_of_day_with_precision"
+upstream = "Carbon calendar: is_start_of_day_with_precision"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_sunday"
+upstream = "Carbon calendar: is_sunday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_thursday"
+upstream = "Carbon calendar: is_thursday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_today"
+upstream = "Carbon calendar: is_today"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_tomorrow"
+upstream = "Carbon calendar: is_tomorrow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_tuesday"
+upstream = "Carbon calendar: is_tuesday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_wednesday"
+upstream = "Carbon calendar: is_wednesday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_weekday"
+upstream = "Carbon calendar: is_weekday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_weekend"
+upstream = "Carbon calendar: is_weekend"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.is_yesterday"
+upstream = "Carbon calendar: is_yesterday"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.iso_week"
+upstream = "Carbon calendar: iso_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.iso_week_year"
+upstream = "Carbon calendar: iso_week_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.last_of_month"
+upstream = "Carbon calendar: last_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.last_of_quarter"
+upstream = "Carbon calendar: last_of_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.last_of_year"
+upstream = "Carbon calendar: last_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.local"
+upstream = "Carbon calendar: local"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.lt"
+upstream = "Carbon calendar: lt"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.lte"
+upstream = "Carbon calendar: lte"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.max"
+upstream = "Carbon calendar: max"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.micro"
+upstream = "Carbon calendar: micro"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.millennium"
+upstream = "Carbon calendar: millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.milli"
+upstream = "Carbon calendar: milli"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.min"
+upstream = "Carbon calendar: min"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.minute"
+upstream = "Carbon calendar: minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.month"
+upstream = "Carbon calendar: month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.ne"
+upstream = "Carbon calendar: ne"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.next"
+upstream = "Carbon calendar: next"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.nth_of_month"
+upstream = "Carbon calendar: nth_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.nth_of_quarter"
+upstream = "Carbon calendar: nth_of_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.nth_of_year"
+upstream = "Carbon calendar: nth_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.offset"
+upstream = "Carbon calendar: offset"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.offset_hours"
+upstream = "Carbon calendar: offset_hours"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.previous"
+upstream = "Carbon calendar: previous"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.quarter"
+upstream = "Carbon calendar: quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.second"
+upstream = "Carbon calendar: second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.set_date"
+upstream = "Carbon calendar: set_date"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.set_iso_date"
+upstream = "Carbon calendar: set_iso_date"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.set_time"
+upstream = "Carbon calendar: set_time"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.set_timezone"
+upstream = "Carbon calendar: set_timezone"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_century"
+upstream = "Carbon calendar: start_of_century"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_day"
+upstream = "Carbon calendar: start_of_day"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_decade"
+upstream = "Carbon calendar: start_of_decade"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_hour"
+upstream = "Carbon calendar: start_of_hour"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_millennium"
+upstream = "Carbon calendar: start_of_millennium"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_millisecond"
+upstream = "Carbon calendar: start_of_millisecond"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_minute"
+upstream = "Carbon calendar: start_of_minute"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_month"
+upstream = "Carbon calendar: start_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_quarter"
+upstream = "Carbon calendar: start_of_quarter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_second"
+upstream = "Carbon calendar: start_of_second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_unit"
+upstream = "Carbon calendar: start_of_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_week"
+upstream = "Carbon calendar: start_of_week"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_week_on"
+upstream = "Carbon calendar: start_of_week_on"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.start_of_year"
+upstream = "Carbon calendar: start_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_centuries"
+upstream = "Carbon calendar: sub_centuries"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_centuries_no_overflow"
+upstream = "Carbon calendar: sub_centuries_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_centuries_with_overflow"
+upstream = "Carbon calendar: sub_centuries_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_days"
+upstream = "Carbon calendar: sub_days"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_decades"
+upstream = "Carbon calendar: sub_decades"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_decades_no_overflow"
+upstream = "Carbon calendar: sub_decades_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_decades_with_overflow"
+upstream = "Carbon calendar: sub_decades_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_hours"
+upstream = "Carbon calendar: sub_hours"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_microseconds"
+upstream = "Carbon calendar: sub_microseconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_millennia"
+upstream = "Carbon calendar: sub_millennia"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_millennia_no_overflow"
+upstream = "Carbon calendar: sub_millennia_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_millennia_with_overflow"
+upstream = "Carbon calendar: sub_millennia_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_milliseconds"
+upstream = "Carbon calendar: sub_milliseconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_minutes"
+upstream = "Carbon calendar: sub_minutes"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_months"
+upstream = "Carbon calendar: sub_months"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_months_no_overflow"
+upstream = "Carbon calendar: sub_months_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_months_with_overflow"
+upstream = "Carbon calendar: sub_months_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_quarters"
+upstream = "Carbon calendar: sub_quarters"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_quarters_no_overflow"
+upstream = "Carbon calendar: sub_quarters_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_quarters_with_overflow"
+upstream = "Carbon calendar: sub_quarters_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_seconds"
+upstream = "Carbon calendar: sub_seconds"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_span"
+upstream = "Carbon calendar: sub_span"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_unit"
+upstream = "Carbon calendar: sub_unit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_weekdays"
+upstream = "Carbon calendar: sub_weekdays"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_weeks"
+upstream = "Carbon calendar: sub_weeks"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_years"
+upstream = "Carbon calendar: sub_years"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_years_no_overflow"
+upstream = "Carbon calendar: sub_years_no_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.sub_years_with_overflow"
+upstream = "Carbon calendar: sub_years_with_overflow"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.timestamp"
+upstream = "Carbon calendar: timestamp"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.timestamp_float"
+upstream = "Carbon calendar: timestamp_float"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.timestamp_ms"
+upstream = "Carbon calendar: timestamp_ms"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.timezone_name"
+upstream = "Carbon calendar: timezone_name"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.tz_abbreviation"
+upstream = "Carbon calendar: tz_abbreviation"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.utc"
+upstream = "Carbon calendar: utc"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.week_number_in_month"
+upstream = "Carbon calendar: week_number_in_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.week_of_month"
+upstream = "Carbon calendar: week_of_month"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.week_of_year"
+upstream = "Carbon calendar: week_of_year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_calendar.year"
+upstream = "Carbon calendar: year"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_diff.diff_for_humans"
+upstream = "Carbon relative time: diff_for_humans"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_diff.diff_for_humans_join_callback"
+upstream = "Carbon relative time: diff_for_humans_join_callback"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_diff.diff_for_humans_localized"
+upstream = "Carbon relative time: diff_for_humans_localized"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.create_from_format"
+upstream = "Carbon and PHP date formatting: create_from_format"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.create_from_timestamp"
+upstream = "Carbon and PHP date formatting: create_from_timestamp"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.format"
+upstream = "Carbon and PHP date formatting: format"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.parse_date"
+upstream = "Carbon and PHP date formatting: parse_date"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_atom_string"
+upstream = "Carbon and PHP date formatting: to_atom_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_cookie_string"
+upstream = "Carbon and PHP date formatting: to_cookie_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_date_string"
+upstream = "Carbon and PHP date formatting: to_date_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_date_time_string"
+upstream = "Carbon and PHP date formatting: to_date_time_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_date_time_string_with"
+upstream = "Carbon and PHP date formatting: to_date_time_string_with"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_day_date_time_string"
+upstream = "Carbon and PHP date formatting: to_day_date_time_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_formatted_date_string"
+upstream = "Carbon and PHP date formatting: to_formatted_date_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_iso8601_string"
+upstream = "Carbon and PHP date formatting: to_iso8601_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_iso_string"
+upstream = "Carbon and PHP date formatting: to_iso_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_iso_string_keep_offset"
+upstream = "Carbon and PHP date formatting: to_iso_string_keep_offset"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_rfc2822_string"
+upstream = "Carbon and PHP date formatting: to_rfc2822_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_rss_string"
+upstream = "Carbon and PHP date formatting: to_rss_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_time_string"
+upstream = "Carbon and PHP date formatting: to_time_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_format.to_w3c_string"
+upstream = "Carbon and PHP date formatting: to_w3c_string"
+status = "planned"
+core = true
+
+[[ability]]
+id = "carbon_locale.calendar"
+upstream = "Carbon localization: calendar"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_locale.diff_for_humans_in"
+upstream = "Carbon localization: diff_for_humans_in"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_locale.iso_format"
+upstream = "Carbon localization: iso_format"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon_locale.translated_format"
+upstream = "Carbon localization: translated_format"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number.abbreviate"
+upstream = "Illuminate Number: abbreviate"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.clamp"
+upstream = "Illuminate Number: clamp"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.currency"
+upstream = "Illuminate Number: currency"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.file_size"
+upstream = "Illuminate Number: file_size"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.for_humans"
+upstream = "Illuminate Number: for_humans"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.format"
+upstream = "Illuminate Number: format"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.ordinal"
+upstream = "Illuminate Number: ordinal"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.pairs"
+upstream = "Illuminate Number: pairs"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.percentage"
+upstream = "Illuminate Number: percentage"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number.trim"
+upstream = "Illuminate Number: trim"
+status = "planned"
+core = true
+
+[[ability]]
+id = "number_ext.abbreviate"
+upstream = "Illuminate Number with ICU: abbreviate"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.currency"
+upstream = "Illuminate Number with ICU: currency"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.file_size"
+upstream = "Illuminate Number with ICU: file_size"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.for_humans"
+upstream = "Illuminate Number with ICU: for_humans"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.format"
+upstream = "Illuminate Number with ICU: format"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.ordinal"
+upstream = "Illuminate Number with ICU: ordinal"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.parse"
+upstream = "Illuminate Number with ICU: parse"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.parse_float"
+upstream = "Illuminate Number with ICU: parse_float"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.parse_int"
+upstream = "Illuminate Number with ICU: parse_int"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.percentage"
+upstream = "Illuminate Number with ICU: percentage"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.spell"
+upstream = "Illuminate Number with ICU: spell"
+status = "planned"
+core = false
+
+[[ability]]
+id = "number_ext.spell_ordinal"
+upstream = "Illuminate Number with ICU: spell_ordinal"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php.echo"
+upstream = "PHP scalar formatting: echo"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.lcfirst"
+upstream = "PHP scalar formatting: lcfirst"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.number_format"
+upstream = "PHP scalar formatting: number_format"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.round"
+upstream = "PHP scalar formatting: round"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.strtolower"
+upstream = "PHP scalar formatting: strtolower"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.strtoupper"
+upstream = "PHP scalar formatting: strtoupper"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.ucfirst"
+upstream = "PHP scalar formatting: ucfirst"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php.ucwords"
+upstream = "PHP scalar formatting: ucwords"
+status = "planned"
+core = true
+
+[[ability]]
+id = "php_json.js_from"
+upstream = "PHP JSON and Illuminate Js: js_from"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_json.js_from_object"
+upstream = "PHP JSON and Illuminate Js: js_from_object"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_json.json_depth"
+upstream = "PHP JSON and Illuminate Js: json_depth"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_json.json_encode"
+upstream = "PHP JSON and Illuminate Js: json_encode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_json.json_encode_with"
+upstream = "PHP JSON and Illuminate Js: json_encode_with"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_sprintf.sprintf"
+upstream = "PHP formatted strings: sprintf"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_sprintf.sprintf_bytes"
+upstream = "PHP formatted strings: sprintf_bytes"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.addslashes"
+upstream = "PHP string functions: addslashes"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.base64_decode"
+upstream = "PHP string functions: base64_decode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.base64_encode"
+upstream = "PHP string functions: base64_encode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.bin2hex"
+upstream = "PHP string functions: bin2hex"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.crc32"
+upstream = "PHP string functions: crc32"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.e"
+upstream = "PHP string functions: e"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.explode"
+upstream = "PHP string functions: explode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.html_entity_decode"
+upstream = "PHP string functions: html_entity_decode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.htmlentities"
+upstream = "PHP string functions: htmlentities"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.htmlspecialchars"
+upstream = "PHP string functions: htmlspecialchars"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.htmlspecialchars_decode"
+upstream = "PHP string functions: htmlspecialchars_decode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.http_build_query"
+upstream = "PHP string functions: http_build_query"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.implode"
+upstream = "PHP string functions: implode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.ltrim"
+upstream = "PHP string functions: ltrim"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.mb_str_pad"
+upstream = "PHP string functions: mb_str_pad"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.mb_str_split"
+upstream = "PHP string functions: mb_str_split"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.mb_strimwidth"
+upstream = "PHP string functions: mb_strimwidth"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.mb_strlen"
+upstream = "PHP string functions: mb_strlen"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.mb_strwidth"
+upstream = "PHP string functions: mb_strwidth"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.mb_substr"
+upstream = "PHP string functions: mb_substr"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.nl2br"
+upstream = "PHP string functions: nl2br"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.quotemeta"
+upstream = "PHP string functions: quotemeta"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.rawurldecode"
+upstream = "PHP string functions: rawurldecode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.rawurlencode"
+upstream = "PHP string functions: rawurlencode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.rtrim"
+upstream = "PHP string functions: rtrim"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.str_ireplace"
+upstream = "PHP string functions: str_ireplace"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.str_pad"
+upstream = "PHP string functions: str_pad"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.str_repeat"
+upstream = "PHP string functions: str_repeat"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.str_replace"
+upstream = "PHP string functions: str_replace"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.str_word_count"
+upstream = "PHP string functions: str_word_count"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.strip_tags"
+upstream = "PHP string functions: strip_tags"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.stripslashes"
+upstream = "PHP string functions: stripslashes"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.strlen"
+upstream = "PHP string functions: strlen"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.strrev"
+upstream = "PHP string functions: strrev"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.strtr"
+upstream = "PHP string functions: strtr"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.substr"
+upstream = "PHP string functions: substr"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.trim"
+upstream = "PHP string functions: trim"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.urldecode"
+upstream = "PHP string functions: urldecode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.urlencode"
+upstream = "PHP string functions: urlencode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_strings.wordwrap"
+upstream = "PHP string functions: wordwrap"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.array_append"
+upstream = "PHP values and arrays: array_append"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.array_filter"
+upstream = "PHP values and arrays: array_filter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.array_values"
+upstream = "PHP values and arrays: array_values"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.boolval"
+upstream = "PHP values and arrays: boolval"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.echo"
+upstream = "PHP values and arrays: echo"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.filter_append"
+upstream = "PHP values and arrays: filter_append"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.floatval"
+upstream = "PHP values and arrays: floatval"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.intval"
+upstream = "PHP values and arrays: intval"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.loose_eq"
+upstream = "PHP values and arrays: loose_eq"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.loose_eq_self"
+upstream = "PHP values and arrays: loose_eq_self"
+status = "planned"
+core = false
+
+[[ability]]
+id = "php_values.strval"
+upstream = "PHP values and arrays: strval"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_ascii.ascii"
+upstream = "Illuminate Str transliteration: ascii"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_ascii.slug"
+upstream = "Illuminate Str transliteration: slug"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.headline"
+upstream = "Illuminate Str case and limits: headline"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.lcfirst"
+upstream = "Illuminate Str case and limits: lcfirst"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.limit"
+upstream = "Illuminate Str case and limits: limit"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.limit_preserve_words"
+upstream = "Illuminate Str case and limits: limit_preserve_words"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.limit_with"
+upstream = "Illuminate Str case and limits: limit_with"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.lower"
+upstream = "Illuminate Str case and limits: lower"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.title"
+upstream = "Illuminate Str case and limits: title"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.ucfirst"
+upstream = "Illuminate Str case and limits: ucfirst"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.ucsplit"
+upstream = "Illuminate Str case and limits: ucsplit"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.upper"
+upstream = "Illuminate Str case and limits: upper"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.words"
+upstream = "Illuminate Str case and limits: words"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_case.words_with"
+upstream = "Illuminate Str case and limits: words_with"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_pattern.inline_markdown"
+upstream = "Illuminate Str patterns and identifiers: inline_markdown"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.is_match"
+upstream = "Illuminate Str patterns and identifiers: is_match"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.markdown"
+upstream = "Illuminate Str patterns and identifiers: markdown"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.match_all"
+upstream = "Illuminate Str patterns and identifiers: match_all"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.match_first"
+upstream = "Illuminate Str patterns and identifiers: match_first"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.match_first_limit"
+upstream = "Illuminate Str patterns and identifiers: match_first_limit"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.ordered_uuid_properties"
+upstream = "Illuminate Str patterns and identifiers: ordered_uuid_properties"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.password_properties"
+upstream = "Illuminate Str patterns and identifiers: password_properties"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.random_properties"
+upstream = "Illuminate Str patterns and identifiers: random_properties"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.replace_matches"
+upstream = "Illuminate Str patterns and identifiers: replace_matches"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.replace_matches_callback"
+upstream = "Illuminate Str patterns and identifiers: replace_matches_callback"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.replace_matches_many"
+upstream = "Illuminate Str patterns and identifiers: replace_matches_many"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.ulid_properties"
+upstream = "Illuminate Str patterns and identifiers: ulid_properties"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.uuid7_properties"
+upstream = "Illuminate Str patterns and identifiers: uuid7_properties"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_pattern.uuid_properties"
+upstream = "Illuminate Str patterns and identifiers: uuid_properties"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_plural.plural"
+upstream = "Illuminate pluralization and slugs: plural"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_plural.plural_pascal"
+upstream = "Illuminate pluralization and slugs: plural_pascal"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_plural.plural_prepend"
+upstream = "Illuminate pluralization and slugs: plural_prepend"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_plural.plural_studly"
+upstream = "Illuminate pluralization and slugs: plural_studly"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_plural.pluralize"
+upstream = "Illuminate pluralization and slugs: pluralize"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_plural.singular"
+upstream = "Illuminate pluralization and slugs: singular"
+status = "planned"
+core = true
+
+[[ability]]
+id = "str_search.after"
+upstream = "Illuminate Str search: after"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.after_last"
+upstream = "Illuminate Str search: after_last"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.before"
+upstream = "Illuminate Str search: before"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.before_last"
+upstream = "Illuminate Str search: before_last"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.between"
+upstream = "Illuminate Str search: between"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.between_first"
+upstream = "Illuminate Str search: between_first"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.char_at"
+upstream = "Illuminate Str search: char_at"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.chop_end"
+upstream = "Illuminate Str search: chop_end"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.chop_start"
+upstream = "Illuminate Str search: chop_start"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.contains"
+upstream = "Illuminate Str search: contains"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.contains_all"
+upstream = "Illuminate Str search: contains_all"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.counted"
+upstream = "Illuminate Str search: counted"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.doesnt_contain"
+upstream = "Illuminate Str search: doesnt_contain"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.doesnt_end_with"
+upstream = "Illuminate Str search: doesnt_end_with"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.doesnt_start_with"
+upstream = "Illuminate Str search: doesnt_start_with"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.ends_with"
+upstream = "Illuminate Str search: ends_with"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.excerpt"
+upstream = "Illuminate Str search: excerpt"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.finish"
+upstream = "Illuminate Str search: finish"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.is"
+upstream = "Illuminate Str search: is"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.is_ascii"
+upstream = "Illuminate Str search: is_ascii"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.is_json"
+upstream = "Illuminate Str search: is_json"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.is_ulid"
+upstream = "Illuminate Str search: is_ulid"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.is_url"
+upstream = "Illuminate Str search: is_url"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.is_uuid"
+upstream = "Illuminate Str search: is_uuid"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.length"
+upstream = "Illuminate Str search: length"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.parse_callback"
+upstream = "Illuminate Str search: parse_callback"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.position"
+upstream = "Illuminate Str search: position"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.start"
+upstream = "Illuminate Str search: start"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.starts_with"
+upstream = "Illuminate Str search: starts_with"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.substr"
+upstream = "Illuminate Str search: substr"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.substr_count"
+upstream = "Illuminate Str search: substr_count"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.substr_encoded"
+upstream = "Illuminate Str search: substr_encoded"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.substr_replace"
+upstream = "Illuminate Str search: substr_replace"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.take"
+upstream = "Illuminate Str search: take"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.unwrap"
+upstream = "Illuminate Str search: unwrap"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_search.wrap"
+upstream = "Illuminate Str search: wrap"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.apa"
+upstream = "Illuminate Str transformations: apa"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.append"
+upstream = "Illuminate Str transformations: append"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.camel"
+upstream = "Illuminate Str transformations: camel"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.convert_case"
+upstream = "Illuminate Str transformations: convert_case"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.deduplicate"
+upstream = "Illuminate Str transformations: deduplicate"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.flush_cache"
+upstream = "Illuminate Str transformations: flush_cache"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.from_base64"
+upstream = "Illuminate Str transformations: from_base64"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.initials"
+upstream = "Illuminate Str transformations: initials"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.kebab"
+upstream = "Illuminate Str transformations: kebab"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.ltrim"
+upstream = "Illuminate Str transformations: ltrim"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.mask"
+upstream = "Illuminate Str transformations: mask"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.numbers"
+upstream = "Illuminate Str transformations: numbers"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.pad_both"
+upstream = "Illuminate Str transformations: pad_both"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.pad_left"
+upstream = "Illuminate Str transformations: pad_left"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.pad_right"
+upstream = "Illuminate Str transformations: pad_right"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.pascal"
+upstream = "Illuminate Str transformations: pascal"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.prepend"
+upstream = "Illuminate Str transformations: prepend"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.remove"
+upstream = "Illuminate Str transformations: remove"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.repeat"
+upstream = "Illuminate Str transformations: repeat"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.replace"
+upstream = "Illuminate Str transformations: replace"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.replace_array"
+upstream = "Illuminate Str transformations: replace_array"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.replace_end"
+upstream = "Illuminate Str transformations: replace_end"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.replace_first"
+upstream = "Illuminate Str transformations: replace_first"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.replace_last"
+upstream = "Illuminate Str transformations: replace_last"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.replace_start"
+upstream = "Illuminate Str transformations: replace_start"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.reverse"
+upstream = "Illuminate Str transformations: reverse"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.rtrim"
+upstream = "Illuminate Str transformations: rtrim"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.snake"
+upstream = "Illuminate Str transformations: snake"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.squish"
+upstream = "Illuminate Str transformations: squish"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.studly"
+upstream = "Illuminate Str transformations: studly"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.swap"
+upstream = "Illuminate Str transformations: swap"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.to_base64"
+upstream = "Illuminate Str transformations: to_base64"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.transliterate"
+upstream = "Illuminate Str transformations: transliterate"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.transliterate_strict"
+upstream = "Illuminate Str transformations: transliterate_strict"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.trim"
+upstream = "Illuminate Str transformations: trim"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.ucwords"
+upstream = "Illuminate Str transformations: ucwords"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.word_count"
+upstream = "Illuminate Str transformations: word_count"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str_transform.word_wrap"
+upstream = "Illuminate Str transformations: word_wrap"
+status = "planned"
+core = false
+
+[[ability]]
+id = "value.numeric"
+upstream = "PHP numeric coercion: numeric"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str.fluent"
+upstream = "Illuminate Str::of() fluent Stringable builders"
+status = "planned"
+core = false
+
+[[ability]]
+id = "str.macros"
+upstream = "Illuminate Str::macro() and runtime macro registration"
+status = "planned"
+core = false
+
+[[ability]]
+id = "carbon.custom_translator"
+upstream = "Carbon::setTranslator() and custom translation catalogues"
+status = "planned"
+core = false
