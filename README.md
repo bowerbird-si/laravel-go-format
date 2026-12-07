@@ -46,7 +46,7 @@ Follows [illuminate/support](https://github.com/illuminate/support) 13.39.0 (com
 | --- | --- | --- | --- | --- | --- | --- |
 | core | 472 | 469 | 2 | 1 | 133,206 | 2026-12-06 |
 
-Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
+Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-format/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 The matrix covers the formatting inventory pinned from `laravel-rust-format`.
@@ -70,9 +70,9 @@ registers helpers with Laravel for Go 0.2.0. It uses the app clock and UTC by de
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Module | Framework | Go |
-| --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-format` | `go.laravel.com` v0.2.0 | 1.27 |
+| Module | Framework | Lowest supported | Latest tested | Go |
+| --- | --- | --- | --- | --- |
+| `github.com/bowerbird-si/laravel-go-format` | `go.laravel.com` v0.2.0 | v0.2.0 | v0.2.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
