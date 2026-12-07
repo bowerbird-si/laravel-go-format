@@ -13,13 +13,13 @@ url = "https://github.com/illuminate/support"
 # The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
 # copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
 # Keep the owner declaration until it is corrected at the source.
-count = 133206
-source = "github.com/bowerbird-si/laravel-rust-format@16e2c1a95c60fb32c5ee2f37b7d58a9f72be23f7:conformance"
+count = 171399
+source = "github.com/bowerbird-si/laravel-rust-format@00a02fb793c88b4fc9b7dfeae3de2411f75f5030:conformance"
 path = "testdata/conformance"
 
 [parity]
 level = "core"
-verified = 2026-12-06
+verified = 2026-12-07
 
 # The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
 # row's status and tests for this port; the ids stay the owner's.
@@ -3327,3 +3327,80 @@ id = "carbon.custom_translator"
 upstream = "Carbon::setTranslator() and custom translation catalogues"
 status = "planned"
 core = false
+
+[[ability]]
+id = "str_pattern.create_random_strings_normally"
+upstream = "Str::createRandomStringsNormally"
+status = "diverged"
+core = false
+reason = "PHP clears its process-wide random-string factory override. Go has no global override to reset."
+
+[[ability]]
+id = "str_pattern.create_random_strings_using"
+upstream = "Str::createRandomStringsUsing"
+status = "diverged"
+core = false
+reason = "PHP installs a process-wide random-string factory. Go keeps entropy and randomness caller-scoped."
+
+[[ability]]
+id = "str_pattern.create_random_strings_using_sequence"
+upstream = "Str::createRandomStringsUsingSequence"
+status = "diverged"
+core = false
+reason = "PHP installs a global sequence of preselected strings. Go does not override random string results across calls."
+
+[[ability]]
+id = "str_pattern.create_ulids_normally"
+upstream = "Str::createUlidsNormally"
+status = "diverged"
+core = false
+reason = "PHP clears its process-wide ULID factory override. Go has no global override to reset."
+
+[[ability]]
+id = "str_pattern.create_ulids_using"
+upstream = "Str::createUlidsUsing"
+status = "diverged"
+core = false
+reason = "PHP installs a process-wide ULID factory. Go takes an explicit timestamp on UlidAt instead of global state."
+
+[[ability]]
+id = "str_pattern.create_ulids_using_sequence"
+upstream = "Str::createUlidsUsingSequence"
+status = "diverged"
+core = false
+reason = "PHP installs a global sequence of preselected ULIDs. Go keeps generator state local instead of replaying global sequences."
+
+[[ability]]
+id = "str_pattern.create_uuids_normally"
+upstream = "Str::createUuidsNormally"
+status = "diverged"
+core = false
+reason = "PHP clears its process-wide UUID factory override. Go has no global override to reset."
+
+[[ability]]
+id = "str_pattern.create_uuids_using"
+upstream = "Str::createUuidsUsing"
+status = "diverged"
+core = false
+reason = "PHP installs a process-wide UUID factory. Go takes an explicit timestamp on Uuid7At instead of global state."
+
+[[ability]]
+id = "str_pattern.create_uuids_using_sequence"
+upstream = "Str::createUuidsUsingSequence"
+status = "diverged"
+core = false
+reason = "PHP installs a global sequence of preselected UUIDs. Go keeps generator state local instead of replaying global sequences."
+
+[[ability]]
+id = "str_pattern.freeze_ulids"
+upstream = "Str::freezeUlids"
+status = "diverged"
+core = false
+reason = "PHP replaces its global ULID factory with one fixed result. Go does not freeze global generator output."
+
+[[ability]]
+id = "str_pattern.freeze_uuids"
+upstream = "Str::freezeUuids"
+status = "diverged"
+core = false
+reason = "PHP replaces its global UUID factory with one fixed result. Go does not freeze global generator output."

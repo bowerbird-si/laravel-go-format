@@ -19381,6 +19381,296 @@
             "out": "0\n"
         },
         {
+            "id": "markdown-table-pipe-single",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-double",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-triple",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-quadruple",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-sextuple",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-header",
+            "fn": "markdown",
+            "args": [
+                "| a\\\\|b | tail |\n| :-: | -: |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"center\">a|b</th>\n<th align=\"right\">tail</th>\n</tr>\n</thead>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-trailing",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| a\\\\|"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-code",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\|b` | `a\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a|b</code></td>\n<td><code>a\\|b</code></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-code-odd",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\\\\\|b` | `a\\\\\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a\\\\|b</code></td>\n<td><code>a\\\\\\|b</code></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-reference",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| [a\\\\|b][ref] | tail |\n\n[ref]: /path \"Title\""
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"/path\" title=\"Title\">a|b</a></td>\n<td>tail</td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "markdown-table-pipe-invalid-header",
+            "fn": "markdown",
+            "args": [
+                "| a\\\\|b |\n|---|---|"
+            ],
+            "out": "<p>| a\\|b |\n|---|---|</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-html-allow",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "allow",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><i title=\"a\\|b\">x</i></td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\n<p>One<wbr>Two</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-html-escape",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>&lt;i title=\"a\\|b\"&gt;x&lt;/i&gt;</td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\n<p>One<wbr>Two</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-html-strip",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "strip",
+                true,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td><a href=\"javascript:test\">x</a></td>\n</tr>\n</tbody>\n</table>\n<p>One<wbr>Two</p>\n"
+        },
+        {
+            "id": "markdown-raw-html-crlf",
+            "fn": "markdown",
+            "args": [
+                "hello\r\n<div>x</div>\r\nworld"
+            ],
+            "out": "<p>hello</p>\n<div>x</div>\nworld\n"
+        },
+        {
+            "id": "markdown-private-use-mixed-entities",
+            "fn": "markdown",
+            "args": [
+                "# **Heading**\n&#xE000;&#48;&#XE001; 1&#57345; kept"
+            ],
+            "out": "<h1><strong>Heading</strong></h1>\n<p>0 1 kept</p>\n"
+        },
+        {
+            "id": "markdown-table-pipe-quote",
+            "fn": "markdown",
+            "args": [
+                "> | a\\\\|b | tail |\n> |---|---|\n> | c\\\\|d | end |"
+            ],
+            "out": "<blockquote>\n<table>\n<thead>\n<tr>\n<th>a|b</th>\n<th>tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>c|d</td>\n<td>end</td>\n</tr>\n</tbody>\n</table>\n</blockquote>\n"
+        },
+        {
+            "id": "markdown-table-pipe-list",
+            "fn": "markdown",
+            "args": [
+                "- | a\\\\|b | tail |\n  |---|---|\n  | c\\\\|d | end |"
+            ],
+            "out": "<ul>\n<li>\n<table>\n<thead>\n<tr>\n<th>a|b</th>\n<th>tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>c|d</td>\n<td>end</td>\n</tr>\n</tbody>\n</table>\n</li>\n</ul>\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-single",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-double",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-triple",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-quadruple",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-sextuple",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| :--- | ---: |\n| a\\\\\\\\\\\\|b | tail | extra |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a\\\\|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-header",
+            "fn": "inline_markdown",
+            "args": [
+                "| a\\\\|b | tail |\n| :-: | -: |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th align=\"center\">a|b</th>\n<th align=\"right\">tail</th>\n</tr>\n</thead>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-trailing",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| a\\\\|"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|</td>\n<td></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-code",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\|b` | `a\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a|b</code></td>\n<td><code>a\\|b</code></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-code-odd",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| `a\\\\\\|b` | `a\\\\\\\\|b` |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>a\\\\|b</code></td>\n<td><code>a\\\\\\|b</code></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-reference",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| [a\\\\|b][ref] | tail |\n\n[ref]: /path \"Title\""
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"/path\" title=\"Title\">a|b</a></td>\n<td>tail</td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "inline_markdown-table-pipe-invalid-header",
+            "fn": "inline_markdown",
+            "args": [
+                "| a\\\\|b |\n|---|---|"
+            ],
+            "out": "| a\\|b |\n|---|---|\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-html-allow",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "allow",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><i title=\"a\\|b\">x</i></td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\nOne<wbr>Two\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-html-escape",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>&lt;i title=\"a\\|b\"&gt;x&lt;/i&gt;</td>\n<td><a>x</a></td>\n</tr>\n</tbody>\n</table>\nOne<wbr>Two\n"
+        },
+        {
+            "id": "inline_markdown-table-pipe-html-strip",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | [x](javascript:test) |\n\nOne\nTwo",
+                "strip",
+                true,
+                "<wbr>"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td><a href=\"javascript:test\">x</a></td>\n</tr>\n</tbody>\n</table>\nOne<wbr>Two\n"
+        },
+        {
+            "id": "inline_markdown-raw-html-crlf",
+            "fn": "inline_markdown",
+            "args": [
+                "hello\r\n<div>x</div>\r\nworld"
+            ],
+            "out": "hello\n<div>x</div>\nworld\n"
+        },
+        {
+            "id": "inline_markdown-private-use-mixed-entities",
+            "fn": "inline_markdown",
+            "args": [
+                "# **Heading**\n&#xE000;&#48;&#XE001; 1&#57345; kept"
+            ],
+            "out": "# <strong>Heading</strong>\n0 1 kept\n"
+        },
+        {
             "id": "markdown-html-allow",
             "fn": "markdown",
             "args": [
@@ -19511,6 +19801,396 @@
                 "\n"
             ],
             "out": "<a>label</a> <img src=\"\" alt=\"image\" /> <a href=\"/test\">safe</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-valid",
+            "fn": "markdown",
+            "args": [
+                "<https://foo.bar/baz>"
+            ],
+            "out": "<p><a href=\"https://foo.bar/baz\">https://foo.bar/baz</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-valid",
+            "fn": "inline_markdown",
+            "args": [
+                "<https://foo.bar/baz>"
+            ],
+            "out": "<a href=\"https://foo.bar/baz\">https://foo.bar/baz</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-invalid",
+            "fn": "markdown",
+            "args": [
+                "É <https://foo.bar/baz bim> and https://foo.bar/ok"
+            ],
+            "out": "<p>É &lt;https://foo.bar/baz bim&gt; and <a href=\"https://foo.bar/ok\">https://foo.bar/ok</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-invalid",
+            "fn": "inline_markdown",
+            "args": [
+                "É <https://foo.bar/baz bim> and https://foo.bar/ok"
+            ],
+            "out": "É &lt;https://foo.bar/baz bim&gt; and <a href=\"https://foo.bar/ok\">https://foo.bar/ok</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-unclosed",
+            "fn": "markdown",
+            "args": [
+                "<http://foo.bar"
+            ],
+            "out": "<p>&lt;http://foo.bar</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-unclosed",
+            "fn": "inline_markdown",
+            "args": [
+                "<http://foo.bar"
+            ],
+            "out": "&lt;http://foo.bar\n"
+        },
+        {
+            "id": "markdown-angle-autolink-explicit",
+            "fn": "markdown",
+            "args": [
+                "[http://foo.bar](<http://foo.bar>)"
+            ],
+            "out": "<p><a href=\"http://foo.bar\">http://foo.bar</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-explicit",
+            "fn": "inline_markdown",
+            "args": [
+                "[http://foo.bar](<http://foo.bar>)"
+            ],
+            "out": "<a href=\"http://foo.bar\">http://foo.bar</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-uppercase-invalid",
+            "fn": "markdown",
+            "args": [
+                "<HTTPS://foo.bar bim>"
+            ],
+            "out": "<p>&lt;HTTPS://foo.bar bim&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-uppercase-invalid",
+            "fn": "inline_markdown",
+            "args": [
+                "<HTTPS://foo.bar bim>"
+            ],
+            "out": "&lt;HTTPS://foo.bar bim&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-uppercase-valid",
+            "fn": "markdown",
+            "args": [
+                "<HTTPS://foo.bar>"
+            ],
+            "out": "<p><a href=\"HTTPS://foo.bar\">HTTPS://foo.bar</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-uppercase-valid",
+            "fn": "inline_markdown",
+            "args": [
+                "<HTTPS://foo.bar>"
+            ],
+            "out": "<a href=\"HTTPS://foo.bar\">HTTPS://foo.bar</a>\n"
+        },
+        {
+            "id": "markdown-angle-autolink-www",
+            "fn": "markdown",
+            "args": [
+                "<www.foo.bar bim> <WWW.foo.bar bim> <www.foo.bar>"
+            ],
+            "out": "<p>&lt;www.foo.bar bim&gt; &lt;WWW.foo.bar bim&gt; &lt;www.foo.bar&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-www",
+            "fn": "inline_markdown",
+            "args": [
+                "<www.foo.bar bim> <WWW.foo.bar bim> <www.foo.bar>"
+            ],
+            "out": "&lt;www.foo.bar bim&gt; &lt;WWW.foo.bar bim&gt; &lt;www.foo.bar&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-entity",
+            "fn": "markdown",
+            "args": [
+                "<http://foo.bar/x&amp;y bim>"
+            ],
+            "out": "<p>&lt;http://foo.bar/x&amp;y bim&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-entity",
+            "fn": "inline_markdown",
+            "args": [
+                "<http://foo.bar/x&amp;y bim>"
+            ],
+            "out": "&lt;http://foo.bar/x&amp;y bim&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-emphasis",
+            "fn": "markdown",
+            "args": [
+                "<https://foo.bar/*em* x>"
+            ],
+            "out": "<p>&lt;https://foo.bar/<em>em</em> x&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-emphasis",
+            "fn": "inline_markdown",
+            "args": [
+                "<https://foo.bar/*em* x>"
+            ],
+            "out": "&lt;https://foo.bar/<em>em</em> x&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-crossing-emphasis",
+            "fn": "markdown",
+            "args": [
+                "*<https://foo.bar/* x>"
+            ],
+            "out": "<p><em>&lt;https://foo.bar/</em> x&gt;</p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-crossing-emphasis",
+            "fn": "inline_markdown",
+            "args": [
+                "*<https://foo.bar/* x>"
+            ],
+            "out": "<em>&lt;https://foo.bar/</em> x&gt;\n"
+        },
+        {
+            "id": "markdown-angle-autolink-multiple",
+            "fn": "markdown",
+            "args": [
+                "<HTTPS://foo.bar x> <ftp://foo.bar x> <https://foo.bar>"
+            ],
+            "out": "<p>&lt;HTTPS://foo.bar x&gt; &lt;ftp://foo.bar x&gt; <a href=\"https://foo.bar\">https://foo.bar</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-angle-autolink-multiple",
+            "fn": "inline_markdown",
+            "args": [
+                "<HTTPS://foo.bar x> <ftp://foo.bar x> <https://foo.bar>"
+            ],
+            "out": "&lt;HTTPS://foo.bar x&gt; &lt;ftp://foo.bar x&gt; <a href=\"https://foo.bar\">https://foo.bar</a>\n"
+        },
+        {
+            "id": "markdown-tab-soft-break",
+            "fn": "markdown",
+            "args": [
+                "foo\t\nbar"
+            ],
+            "out": "<p>foo\t\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-soft-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo\t\nbar"
+            ],
+            "out": "foo\t\nbar\n"
+        },
+        {
+            "id": "markdown-tab-soft-break-crlf",
+            "fn": "markdown",
+            "args": [
+                "foo \t \r\nbar"
+            ],
+            "out": "<p>foo \t\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-soft-break-crlf",
+            "fn": "inline_markdown",
+            "args": [
+                "foo \t \r\nbar"
+            ],
+            "out": "foo \t\nbar\n"
+        },
+        {
+            "id": "markdown-tab-hard-break",
+            "fn": "markdown",
+            "args": [
+                "foo\t \t  \nbar"
+            ],
+            "out": "<p>foo\t \t<br />\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-hard-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo\t \t  \nbar"
+            ],
+            "out": "foo\t \t<br />\nbar\n"
+        },
+        {
+            "id": "markdown-space-soft-break",
+            "fn": "markdown",
+            "args": [
+                "foo \nbar"
+            ],
+            "out": "<p>foo\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-space-soft-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo \nbar"
+            ],
+            "out": "foo\nbar\n"
+        },
+        {
+            "id": "markdown-space-hard-break",
+            "fn": "markdown",
+            "args": [
+                "foo  \nbar"
+            ],
+            "out": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-space-hard-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo  \nbar"
+            ],
+            "out": "foo<br />\nbar\n"
+        },
+        {
+            "id": "markdown-backslash-hard-break",
+            "fn": "markdown",
+            "args": [
+                "foo\\\nbar"
+            ],
+            "out": "<p>foo<br />\nbar</p>\n"
+        },
+        {
+            "id": "inline_markdown-backslash-hard-break",
+            "fn": "inline_markdown",
+            "args": [
+                "foo\\\nbar"
+            ],
+            "out": "foo<br />\nbar\n"
+        },
+        {
+            "id": "markdown-tab-soft-break-image-alt",
+            "fn": "markdown",
+            "args": [
+                "![foo\t\nbar](x)"
+            ],
+            "out": "<p><img src=\"x\" alt=\"foo\t\nbar\" /></p>\n"
+        },
+        {
+            "id": "inline_markdown-tab-soft-break-image-alt",
+            "fn": "inline_markdown",
+            "args": [
+                "![foo\t\nbar](x)"
+            ],
+            "out": "<img src=\"x\" alt=\"foo\t\nbar\" />\n"
+        },
+        {
+            "id": "markdown-autolink-source-boundaries",
+            "fn": "markdown",
+            "args": [
+                "\"http://example.org\" 'http://example.org' &lt;http://example.org <span>http://example.org</span> <http://example.org bad> HTTP://example.org WWW.example.org"
+            ],
+            "out": "<p>&quot;http://example.org&quot; 'http://example.org' &lt;http://example.org <span>http://example.org</span> &lt;http://example.org bad&gt; <a href=\"HTTP://example.org\">HTTP://example.org</a> <a href=\"WWW.example.org\">WWW.example.org</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-source-boundaries",
+            "fn": "inline_markdown",
+            "args": [
+                "\"http://example.org\" 'http://example.org' &lt;http://example.org <span>http://example.org</span> <http://example.org bad> HTTP://example.org WWW.example.org"
+            ],
+            "out": "&quot;http://example.org&quot; 'http://example.org' &lt;http://example.org <span>http://example.org</span> &lt;http://example.org bad&gt; <a href=\"HTTP://example.org\">HTTP://example.org</a> <a href=\"WWW.example.org\">WWW.example.org</a>\n"
+        },
+        {
+            "id": "markdown-autolink-node-boundaries",
+            "fn": "markdown",
+            "args": [
+                "`http://code.example/_x_` [http://label.example](http://dest.example) ![http://alt.example](http://src.example) <span title=\"http://html.example\">tag</span>"
+            ],
+            "out": "<p><code>http://code.example/_x_</code> <a href=\"http://dest.example\">http://label.example</a> <img src=\"http://src.example\" alt=\"http://alt.example\" /> <span title=\"http://html.example\">tag</span></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-node-boundaries",
+            "fn": "inline_markdown",
+            "args": [
+                "`http://code.example/_x_` [http://label.example](http://dest.example) ![http://alt.example](http://src.example) <span title=\"http://html.example\">tag</span>"
+            ],
+            "out": "<code>http://code.example/_x_</code> <a href=\"http://dest.example\">http://label.example</a> <img src=\"http://src.example\" alt=\"http://alt.example\" /> <span title=\"http://html.example\">tag</span>\n"
+        },
+        {
+            "id": "markdown-autolink-email-delimiters",
+            "fn": "markdown",
+            "args": [
+                "(_A_@_.A mailto:a@b.c/.d@e.f xmpp:a@b.c/message a@b.c- a@b.c_ a@b.c.."
+            ],
+            "out": "<p>(<a href=\"mailto:_A_@_.A\">_A_@_.A</a> mailto:<a href=\"mailto:a@b.c\">a@b.c</a>/<a href=\"mailto:.d@e.f\">.d@e.f</a> xmpp:<a href=\"mailto:a@b.c\">a@b.c</a>/message a@b.c- a@b.c_ <a href=\"mailto:a@b.c.\">a@b.c.</a>.</p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-email-delimiters",
+            "fn": "inline_markdown",
+            "args": [
+                "(_A_@_.A mailto:a@b.c/.d@e.f xmpp:a@b.c/message a@b.c- a@b.c_ a@b.c.."
+            ],
+            "out": "(<a href=\"mailto:_A_@_.A\">_A_@_.A</a> mailto:<a href=\"mailto:a@b.c\">a@b.c</a>/<a href=\"mailto:.d@e.f\">.d@e.f</a> xmpp:<a href=\"mailto:a@b.c\">a@b.c</a>/message a@b.c- a@b.c_ <a href=\"mailto:a@b.c.\">a@b.c.</a>.\n"
+        },
+        {
+            "id": "markdown-autolink-unicode-and-punctuation",
+            "fn": "markdown",
+            "args": [
+                "<http://a.example/å> http://a.example/å www.github.com/á http://🍄.ga/ (http://a.example/ok.) http://a.example/ok. http://a.example/a_b_c"
+            ],
+            "out": "<p><a href=\"http://a.example/%C3%A5\">http://a.example/å</a> <a href=\"http://a.example/å\">http://a.example/å</a> <a href=\"http://www.github.com/á\">www.github.com/á</a> <a href=\"http://🍄.ga/\">http://🍄.ga/</a> (<a href=\"http://a.example/ok.\">http://a.example/ok.</a>) <a href=\"http://a.example/ok\">http://a.example/ok</a>. <a href=\"http://a.example/a_b_c\">http://a.example/a_b_c</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-unicode-and-punctuation",
+            "fn": "inline_markdown",
+            "args": [
+                "<http://a.example/å> http://a.example/å www.github.com/á http://🍄.ga/ (http://a.example/ok.) http://a.example/ok. http://a.example/a_b_c"
+            ],
+            "out": "<a href=\"http://a.example/%C3%A5\">http://a.example/å</a> <a href=\"http://a.example/å\">http://a.example/å</a> <a href=\"http://www.github.com/á\">www.github.com/á</a> <a href=\"http://🍄.ga/\">http://🍄.ga/</a> (<a href=\"http://a.example/ok.\">http://a.example/ok.</a>) <a href=\"http://a.example/ok\">http://a.example/ok</a>. <a href=\"http://a.example/a_b_c\">http://a.example/a_b_c</a>\n"
+        },
+        {
+            "id": "markdown-autolink-table-escaped-pipe",
+            "fn": "markdown",
+            "args": [
+                "| Head | Tail |\n| --- | --- |\n| a\\\\|b http://a.example/é | _A_@_.A |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|b <a href=\"http://a.example/é\">http://a.example/é</a></td>\n<td><a href=\"mailto:_A_@_.A\">_A_@_.A</a></td>\n</tr>\n</tbody>\n</table>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-table-escaped-pipe",
+            "fn": "inline_markdown",
+            "args": [
+                "| Head | Tail |\n| --- | --- |\n| a\\\\|b http://a.example/é | _A_@_.A |"
+            ],
+            "out": "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|b <a href=\"http://a.example/é\">http://a.example/é</a></td>\n<td><a href=\"mailto:_A_@_.A\">_A_@_.A</a></td>\n</tr>\n</tbody>\n</table>"
+        },
+        {
+            "id": "markdown-autolink-html-options",
+            "fn": "markdown",
+            "args": [
+                "one <span>http://a.example</span>\nhttp://b.example/å [bad](javascript:foo)",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "<p>one &lt;span&gt;http://a.example&lt;/span&gt;<wbr><a href=\"http://b.example/å\">http://b.example/å</a> <a>bad</a></p>\n"
+        },
+        {
+            "id": "inline_markdown-autolink-html-options",
+            "fn": "inline_markdown",
+            "args": [
+                "one <span>http://a.example</span>\nhttp://b.example/å [bad](javascript:foo)",
+                "escape",
+                false,
+                "<wbr>"
+            ],
+            "out": "one &lt;span&gt;http://a.example&lt;/span&gt;<wbr><a href=\"http://b.example/å\">http://b.example/å</a> <a>bad</a>\n"
         },
         {
             "id": "random-default",

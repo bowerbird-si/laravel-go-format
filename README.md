@@ -1,7 +1,7 @@
 # laravel-go-format
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-format) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-format/) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20133%2C206%20fixtures-green?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-format/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-format/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-format) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-format/) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20171%2C399%20fixtures-green?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Go port of [`illuminate/support`](https://github.com/illuminate/support): format strings, numbers, dates and JavaScript values in Go and Laravel for Go.
@@ -44,21 +44,23 @@ Follows [illuminate/support](https://github.com/illuminate/support) 13.39.0 (com
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| core | 472 | 469 | 2 | 1 | 133,206 | 2026-12-06 |
+| core | 483 | 469 | 13 | 1 | 171,399 | 2026-12-07 |
 
 Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-format/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
-The matrix covers the formatting inventory pinned from `laravel-rust-format`.
-Framework runtime hooks such as `Str::createUuidsUsing`, `Str::createUuidsNormally`,
-and `Str::freezeUuids` are outside that inventory.
+The matrix covers the formatting inventory pinned from `laravel-rust-format`,
+including the 11 global `Str` generator factory and freeze hooks recorded as
+deliberate differences.
 
-The table shows the pinned owner's declared count. The Go tests replay
-171,153 fixture results from 26 groups across the three PHP and ICU runtimes.
+The Go tests replay all 171,399 fixture results from 26 groups across the three
+PHP and ICU runtimes, including all 750 block and 748 inline Markdown fixtures
+with zero differences.
 
 ## Differences from PHP
 
 - UUIDv7 increments entropy by one within a millisecond. The PHP library can use random increments.
+- Global `Str` UUID, ULID, and random-string factory/sequence/freeze hooks are not exposed; Go takes explicit timestamps (`Uuid7At`, `UlidAt`) and keeps state caller-scoped.
 - Go's Stringable methods are static. There is no runtime `Str::macro` registry.
 - Custom Carbon translation catalogs are not available. The [parity guide](docs/parity.md) also explains regex and Markdown scope.
 
@@ -76,7 +78,7 @@ registers helpers with Laravel for Go 0.2.0. It uses the app clock and UTC by de
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-62 tests · 133,206 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
+63 tests · 171,399 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

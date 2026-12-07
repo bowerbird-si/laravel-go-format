@@ -49,3 +49,68 @@ func TestStrictTransliterationRequiresTransformOnlyForNonASCII(t *testing.T) {
 		t.Fatalf("missing transform: got %v", err)
 	}
 }
+
+func TestMarkdownParityRegressions(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		inline bool
+		input  string
+		opts   []MarkdownOptions
+		want   string
+	}{
+		{
+			name:  "table-escaped-pipes-double",
+			input: "| Head | Tail |\n| :--- | ---: |\n| a\\\\|b | tail |",
+			want:  "<table>\n<thead>\n<tr>\n<th align=\"left\">Head</th>\n<th align=\"right\">Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a|b</td>\n<td align=\"right\">tail</td>\n</tr>\n</tbody>\n</table>\n",
+		},
+		{
+			name:  "table-escaped-pipes-trailing",
+			input: "| Head | Tail |\n|---|---|\n| a\\\\|",
+			want:  "<table>\n<thead>\n<tr>\n<th>Head</th>\n<th>Tail</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a|</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n",
+		},
+		{
+			name:  "table-invalid-header-escaped-pipe",
+			input: "| a\\\\|b |\n|---|---|",
+			want:  "<p>| a\\|b |\n|---|---|</p>\n",
+		},
+		{
+			name:  "raw-html-escape-preserves-quotes",
+			input: "| H | T |\n|---|---|\n| <i title=\"a\\\\|b\">x</i> | ok |",
+			opts:  []MarkdownOptions{{HTMLInput: "escape", AllowUnsafeLinks: false, SoftBreak: "\n"}},
+			want:  "<table>\n<thead>\n<tr>\n<th>H</th>\n<th>T</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>&lt;i title=\"a\\|b\"&gt;x&lt;/i&gt;</td>\n<td>ok</td>\n</tr>\n</tbody>\n</table>\n",
+		},
+		{
+			name:  "tab-before-hard-break",
+			input: "foo\t \t  \nbar",
+			want:  "<p>foo\t \t<br />\nbar</p>\n",
+		},
+		{
+			name:   "inline-tab-before-soft-break",
+			inline: true,
+			input:  "foo\t\nbar",
+			want:   "foo\t\nbar\n",
+		},
+		{
+			name:  "autolink-source-boundaries",
+			input: "\"http://example.org\" <span>http://example.org</span> HTTP://example.org WWW.example.org",
+			want:  "<p>&quot;http://example.org&quot; <span>http://example.org</span> <a href=\"HTTP://example.org\">HTTP://example.org</a> <a href=\"WWW.example.org\">WWW.example.org</a></p>\n",
+		},
+		{
+			name:  "autolink-email-delimiters",
+			input: "(_A_@_.A mailto:a@b.c/.d@e.f a@b.c- a@b.c_ a@b.c..",
+			want:  "<p>(<a href=\"mailto:_A_@_.A\">_A_@_.A</a> mailto:<a href=\"mailto:a@b.c\">a@b.c</a>/<a href=\"mailto:.d@e.f\">.d@e.f</a> a@b.c- a@b.c_ <a href=\"mailto:a@b.c.\">a@b.c.</a>.</p>\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got string
+			if tc.inline {
+				got = InlineMarkdown(tc.input, tc.opts...)
+			} else {
+				got = Markdown(tc.input, tc.opts...)
+			}
+			if got != tc.want {
+				t.Fatalf("got  %q\nwant %q", got, tc.want)
+			}
+		})
+	}
+}
