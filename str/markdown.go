@@ -49,9 +49,17 @@ const (
 )
 
 type markdownRenderer struct {
-	opt    MarkdownOptions
-	inline bool
-	writer html.Writer
+	opt     MarkdownOptions
+	inline  bool
+	writer  html.Writer
+	bounded *boundedMarkdownWriter
+}
+
+func (r markdownRenderer) limitErr() error {
+	if r.bounded != nil {
+		return r.bounded.err
+	}
+	return nil
 }
 
 func (r markdownRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
@@ -68,6 +76,9 @@ func (r markdownRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer)
 	}
 }
 func (r markdownRenderer) renderText(w util.BufWriter, source []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	if !enter {
 		return ast.WalkContinue, nil
 	}
@@ -101,15 +112,26 @@ func (r markdownRenderer) renderText(w util.BufWriter, source []byte, node ast.N
 		r.writer.Write(w, v)
 		if t.HardLineBreak() {
 			if len(hardTabs) > 0 {
-				_, _ = w.Write(hardTabs)
+				if _, err := w.Write(hardTabs); err != nil {
+					return ast.WalkStop, err
+				}
 			}
-			_, _ = w.WriteString("<br />\n")
+			if _, err := w.WriteString("<br />\n"); err != nil {
+				return ast.WalkStop, err
+			}
 		} else if t.SoftLineBreak() {
 			if tabs := trailingLineBreakTabs(source, seg.Stop, false); len(tabs) > 0 {
-				_, _ = w.Write(tabs)
+				if _, err := w.Write(tabs); err != nil {
+					return ast.WalkStop, err
+				}
 			}
-			_, _ = w.WriteString(r.opt.SoftBreak)
+			if _, err := w.WriteString(r.opt.SoftBreak); err != nil {
+				return ast.WalkStop, err
+			}
 		}
+	}
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
 	}
 	return ast.WalkContinue, nil
 }
@@ -132,12 +154,20 @@ func trailingLineBreakTabs(source []byte, stop int, hard bool) []byte {
 	return bytes.TrimRight(gap, " ")
 }
 func (r markdownRenderer) inlineParagraph(w util.BufWriter, _ []byte, _ ast.Node, enter bool) (ast.WalkStatus, error) {
-	if !enter {
-		_, _ = w.WriteString("\n")
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
 	}
-	return ast.WalkContinue, nil
+	if !enter {
+		if _, err := w.WriteString("\n"); err != nil {
+			return ast.WalkStop, err
+		}
+	}
+	return ast.WalkContinue, r.limitErr()
 }
 func (r markdownRenderer) rawHTML(w util.BufWriter, source []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	if !enter {
 		return ast.WalkContinue, nil
 	}
@@ -163,20 +193,33 @@ func (r markdownRenderer) rawHTML(w util.BufWriter, source []byte, node ast.Node
 	switch r.opt.HTMLInput {
 	case "allow":
 		str := tagFilter.ReplaceAllStringFunc(raw.String(), func(hit string) string { return "&lt;" + hit[1:] })
-		_, _ = w.WriteString(str)
+		if _, err := w.WriteString(str); err != nil {
+			return ast.WalkStop, err
+		}
 		if block && !strings.HasSuffix(str, "\n") {
-			_ = w.WriteByte('\n')
+			if err := w.WriteByte('\n'); err != nil {
+				return ast.WalkStop, err
+			}
 		}
 	case "strip":
 		if block && (node.PreviousSibling() != nil || node.NextSibling() != nil) {
-			_ = w.WriteByte('\n')
+			if err := w.WriteByte('\n'); err != nil {
+				return ast.WalkStop, err
+			}
 		}
 	default: // "escape", "", or unrecognized policies fail closed by escaping raw HTML.
 		escaped := escapeRawHTML(raw.String())
-		_, _ = w.WriteString(escaped)
-		if block && !strings.HasSuffix(escaped, "\n") {
-			_ = w.WriteByte('\n')
+		if _, err := w.WriteString(escaped); err != nil {
+			return ast.WalkStop, err
 		}
+		if block && !strings.HasSuffix(escaped, "\n") {
+			if err := w.WriteByte('\n'); err != nil {
+				return ast.WalkStop, err
+			}
+		}
+	}
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
 	}
 	return ast.WalkContinue, nil
 }
@@ -199,58 +242,100 @@ func (r markdownRenderer) safe(url string) bool {
 	}
 	return true
 }
-func writeURL(w util.BufWriter, s string, encodeUnicode bool) {
+func writeURL(w util.BufWriter, s string, encodeUnicode bool) error {
 	for i := 0; i < len(s); i++ {
 		c := s[i]
+		var err error
 		switch {
 		case c == '&':
-			_, _ = w.WriteString("&amp;")
+			_, err = w.WriteString("&amp;")
 		case c == '%' && i+2 < len(s) && hexByte(s[i+1]) && hexByte(s[i+2]), alnumByte(c), strings.IndexByte("~!@#$*()-_=+;:,./?'", c) >= 0, c >= 128 && !encodeUnicode:
-			_ = w.WriteByte(c)
+			err = w.WriteByte(c)
 		default:
-			_, _ = fmt.Fprintf(w, "%%%02X", c)
+			_, err = fmt.Fprintf(w, "%%%02X", c)
+		}
+		if err != nil {
+			return err
 		}
 	}
+	return nil
 }
-func (r markdownRenderer) writeTitle(w util.BufWriter, title []byte) {
+func (r markdownRenderer) writeTitle(w util.BufWriter, title []byte) error {
 	if len(title) != 0 {
-		_, _ = w.WriteString(` title="`)
+		if _, err := w.WriteString(` title="`); err != nil {
+			return err
+		}
 		r.writer.Write(w, title)
-		_ = w.WriteByte('"')
+		if err := w.WriteByte('"'); err != nil {
+			return err
+		}
 	}
+	return r.limitErr()
 }
 func resolvedURL(s []byte) string {
 	return string(util.ResolveNumericReferences(util.ResolveEntityNames(util.UnescapePunctuations(s))))
 }
 func (r markdownRenderer) renderLink(w util.BufWriter, _ []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	n := node.(*ast.Link)
 	if !enter {
-		_, _ = w.WriteString("</a>")
-		return ast.WalkContinue, nil
+		if _, err := w.WriteString("</a>"); err != nil {
+			return ast.WalkStop, err
+		}
+		return ast.WalkContinue, r.limitErr()
 	}
 	url := resolvedURL(n.Destination)
-	_, _ = w.WriteString("<a")
-	if r.safe(url) {
-		_, _ = w.WriteString(` href="`)
-		writeURL(w, url, true)
-		_ = w.WriteByte('"')
+	if _, err := w.WriteString("<a"); err != nil {
+		return ast.WalkStop, err
 	}
-	r.writeTitle(w, n.Title)
-	_ = w.WriteByte('>')
+	if r.safe(url) {
+		if _, err := w.WriteString(` href="`); err != nil {
+			return ast.WalkStop, err
+		}
+		if err := writeURL(w, url, true); err != nil {
+			return ast.WalkStop, err
+		}
+		if err := w.WriteByte('"'); err != nil {
+			return ast.WalkStop, err
+		}
+	}
+	if err := r.writeTitle(w, n.Title); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := w.WriteByte('>'); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	return ast.WalkContinue, nil
 }
 func (r markdownRenderer) renderImage(w util.BufWriter, source []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	if !enter {
 		return ast.WalkContinue, nil
 	}
 	n := node.(*ast.Image)
 	url := resolvedURL(n.Destination)
-	_, _ = w.WriteString(`<img src="`)
-	if r.safe(url) {
-		writeURL(w, url, true)
+	if _, err := w.WriteString(`<img src="`); err != nil {
+		return ast.WalkStop, err
 	}
-	_, _ = w.WriteString(`" alt="`)
-	_ = ast.Walk(n, func(child ast.Node, enter bool) (ast.WalkStatus, error) {
+	if r.safe(url) {
+		if err := writeURL(w, url, true); err != nil {
+			return ast.WalkStop, err
+		}
+	}
+	if _, err := w.WriteString(`" alt="`); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := ast.Walk(n, func(child ast.Node, enter bool) (ast.WalkStatus, error) {
+		if err := r.limitErr(); err != nil {
+			return ast.WalkStop, err
+		}
 		if !enter {
 			return ast.WalkContinue, nil
 		}
@@ -264,9 +349,13 @@ func (r markdownRenderer) renderImage(w util.BufWriter, source []byte, node ast.
 			}
 			if t.SoftLineBreak() || t.HardLineBreak() {
 				if tabs := trailingLineBreakTabs(source, seg.Stop, t.HardLineBreak()); len(tabs) > 0 {
-					_, _ = w.Write(tabs)
+					if _, err := w.Write(tabs); err != nil {
+						return ast.WalkStop, err
+					}
 				}
-				_ = w.WriteByte('\n')
+				if err := w.WriteByte('\n'); err != nil {
+					return ast.WalkStop, err
+				}
 			}
 		case *ast.RawHTML:
 			for i := 0; i < t.Segments.Len(); i++ {
@@ -276,14 +365,31 @@ func (r markdownRenderer) renderImage(w util.BufWriter, source []byte, node ast.
 		case *ast.AutoLink:
 			r.writer.RawWrite(w, t.Label(source))
 		}
+		if err := r.limitErr(); err != nil {
+			return ast.WalkStop, err
+		}
 		return ast.WalkContinue, nil
-	})
-	_ = w.WriteByte('"')
-	r.writeTitle(w, n.Title)
-	_, _ = w.WriteString(" />")
+	}); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := w.WriteByte('"'); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := r.writeTitle(w, n.Title); err != nil {
+		return ast.WalkStop, err
+	}
+	if _, err := w.WriteString(" />"); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	return ast.WalkSkipChildren, nil
 }
 func (r markdownRenderer) renderAutoLink(w util.BufWriter, source []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	if !enter {
 		return ast.WalkContinue, nil
 	}
@@ -293,15 +399,30 @@ func (r markdownRenderer) renderAutoLink(w util.BufWriter, source []byte, node a
 	if n.AutoLinkType == ast.AutoLinkEmail && !strings.HasPrefix(lowerBytes(url), "mailto:") {
 		url = "mailto:" + url
 	}
-	_, _ = w.WriteString("<a")
-	if r.safe(url) {
-		_, _ = w.WriteString(` href="`)
-		writeURL(w, url, true)
-		_ = w.WriteByte('"')
+	if _, err := w.WriteString("<a"); err != nil {
+		return ast.WalkStop, err
 	}
-	_ = w.WriteByte('>')
+	if r.safe(url) {
+		if _, err := w.WriteString(` href="`); err != nil {
+			return ast.WalkStop, err
+		}
+		if err := writeURL(w, url, true); err != nil {
+			return ast.WalkStop, err
+		}
+		if err := w.WriteByte('"'); err != nil {
+			return ast.WalkStop, err
+		}
+	}
+	if err := w.WriteByte('>'); err != nil {
+		return ast.WalkStop, err
+	}
 	r.writer.RawWrite(w, label)
-	_, _ = w.WriteString("</a>")
+	if _, err := w.WriteString("</a>"); err != nil {
+		return ast.WalkStop, err
+	}
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	return ast.WalkContinue, nil
 }
 func escapeRawHTML(s string) string {
@@ -325,10 +446,10 @@ func (b *boundedMarkdownWriter) Write(p []byte) (int, error) {
 	return b.buf.Write(p)
 }
 
-func markdownEngine(opt MarkdownOptions, inline bool, maxTableCells int, tableErr *error) goldmark.Markdown {
+func markdownEngine(opt MarkdownOptions, inline bool, remainingCells *int, tableErr *error, bounded *boundedMarkdownWriter) goldmark.Markdown {
 	defaults := []goldmark.Option{
-		goldmark.WithExtensions(markdownTable{maxCells: maxTableCells, limitErr: tableErr}, bareLinks{}, matchedStrike{}, extension.TaskList),
-		goldmark.WithRendererOptions(html.WithXHTML(), renderer.WithNodeRenderers(util.Prioritized(markdownRenderer{opt, inline, html.NewWriter()}, 100))),
+		goldmark.WithExtensions(markdownTable{remainingCells: remainingCells, limitErr: tableErr}, bareLinks{}, matchedStrike{}, extension.TaskList),
+		goldmark.WithRendererOptions(html.WithXHTML(), renderer.WithNodeRenderers(util.Prioritized(markdownRenderer{opt, inline, html.NewWriter(), bounded}, 100))),
 	}
 	if inline {
 		defaults = append(defaults, goldmark.WithParser(parser.NewParser(
@@ -341,15 +462,17 @@ func markdownEngine(opt MarkdownOptions, inline bool, maxTableCells int, tableEr
 }
 
 func renderMarkdown(input string, opt MarkdownOptions, inline bool, limits *format.Limits) (string, error) {
-	maxCells := defaultMaxTableCells
+	remainingCells := defaultMaxTableCells
 	var tableErr error
 	var tableErrPtr *error
+	var bounded *boundedMarkdownWriter
 	if limits != nil {
 		if err := limits.CheckOutput(len(input)); err != nil {
 			return "", err
 		}
-		maxCells = limits.MaxCollectionItems
+		remainingCells = limits.MaxCollectionItems
 		tableErrPtr = &tableErr
+		bounded = &boundedMarkdownWriter{limits: *limits}
 	}
 	input = strings.TrimPrefix(input, "\ufeff")
 	input = strings.ReplaceAll(input, "\x00", "\ufffd")
@@ -361,7 +484,7 @@ func renderMarkdown(input string, opt MarkdownOptions, inline bool, limits *form
 		}
 		input = strings.Join(lines, "\n")
 	}
-	engine := markdownEngine(opt, inline, maxCells, tableErrPtr)
+	engine := markdownEngine(opt, inline, &remainingCells, tableErrPtr, bounded)
 	source := []byte(input)
 	root := engine.Parser().Parse(text.NewReader(source))
 	if tableErr != nil {
@@ -370,17 +493,12 @@ func renderMarkdown(input string, opt MarkdownOptions, inline bool, limits *form
 	if inline {
 		var out bytes.Buffer
 		var nodeBuf bytes.Buffer
-		var bounded boundedMarkdownWriter
-		if limits != nil {
-			bounded.limits = *limits
-		}
 		bw := bufio.NewWriter(&nodeBuf)
 		for node := root.FirstChild(); node != nil; node = node.NextSibling() {
-			nodeBuf.Reset()
-			bw.Reset(&nodeBuf)
-			if limits != nil {
+			if bounded != nil {
 				bounded.buf.Reset()
-				bw.Reset(&bounded)
+				bounded.err = nil
+				bw.Reset(bounded)
 				if err := engine.Renderer().Render(bw, source, node); err != nil {
 					return "", err
 				}
@@ -391,13 +509,15 @@ func renderMarkdown(input string, opt MarkdownOptions, inline bool, limits *form
 					return "", bounded.err
 				}
 			} else {
+				nodeBuf.Reset()
+				bw.Reset(&nodeBuf)
 				if err := engine.Renderer().Render(bw, source, node); err != nil {
 					return "", err
 				}
 				_ = bw.Flush()
 			}
 			var s string
-			if limits != nil {
+			if bounded != nil {
 				s = bounded.buf.String()
 			} else {
 				s = nodeBuf.String()
@@ -424,9 +544,8 @@ func renderMarkdown(input string, opt MarkdownOptions, inline bool, limits *form
 		}
 		return out.String(), nil
 	}
-	if limits != nil {
-		bounded := boundedMarkdownWriter{limits: *limits}
-		bw := bufio.NewWriter(&bounded)
+	if bounded != nil {
+		bw := bufio.NewWriter(bounded)
 		if err := engine.Renderer().Render(bw, source, root); err != nil {
 			return "", err
 		}
@@ -472,8 +591,8 @@ func InlineMarkdownWithLimits(s string, limits format.Limits, options ...Markdow
 }
 
 type markdownTable struct {
-	maxCells int
-	limitErr *error
+	remainingCells *int
+	limitErr       *error
 }
 
 func (m markdownTable) Extend(md goldmark.Markdown) {
@@ -489,8 +608,8 @@ var (
 )
 
 type tableWithPipes struct {
-	maxCells int
-	limitErr *error
+	remainingCells *int
+	limitErr       *error
 }
 
 func isTableDelimiterLine(bs []byte) bool {
@@ -636,11 +755,18 @@ func (t tableWithPipes) Transform(n *ast.Paragraph, r text.Reader, _ parser.Cont
 			continue
 		}
 		rows := lines.Len() - i
-		if t.maxCells <= 0 || (len(alignments) > 0 && rows > t.maxCells/len(alignments)) {
+		remaining := 0
+		if t.remainingCells != nil {
+			remaining = *t.remainingCells
+		}
+		if remaining <= 0 || (len(alignments) > 0 && rows > remaining/len(alignments)) {
 			if t.limitErr != nil && *t.limitErr == nil {
 				*t.limitErr = format.NewError(format.KindLimitExceeded, "markdown table exceeds maximum cell limit")
 			}
 			return
+		}
+		if t.remainingCells != nil {
+			*t.remainingCells -= rows * len(alignments)
 		}
 		table := extast.NewTable()
 		table.Alignments = alignments
@@ -665,14 +791,23 @@ func (t tableWithPipes) Transform(n *ast.Paragraph, r text.Reader, _ parser.Cont
 }
 
 func (r markdownRenderer) taskBox(w util.BufWriter, _ []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
-	if enter {
-		_, _ = w.WriteString("<input ")
-		if node.(*extast.TaskCheckBox).IsChecked {
-			_, _ = w.WriteString(`checked="" `)
-		}
-		_, _ = w.WriteString(`disabled="" type="checkbox"> `)
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
 	}
-	return ast.WalkContinue, nil
+	if enter {
+		if _, err := w.WriteString("<input "); err != nil {
+			return ast.WalkStop, err
+		}
+		if node.(*extast.TaskCheckBox).IsChecked {
+			if _, err := w.WriteString(`checked="" `); err != nil {
+				return ast.WalkStop, err
+			}
+		}
+		if _, err := w.WriteString(`disabled="" type="checkbox"> `); err != nil {
+			return ast.WalkStop, err
+		}
+	}
+	return ast.WalkContinue, r.limitErr()
 }
 
 type matchedStrike struct{}
@@ -696,9 +831,12 @@ func (strikeParser) Trigger() []byte                                  { return [
 func (strikeParser) CloseBlock(ast.Node, text.Reader, parser.Context) {}
 func (strikeParser) Parse(_ ast.Node, r text.Reader, pc parser.Context) ast.Node {
 	before := r.PrecendingCharacter()
+	if before == '~' {
+		return nil
+	}
 	line, seg := r.PeekLine()
 	d := parser.ScanDelimiter(line, before, 1, strikeDelimiter{})
-	if d == nil || d.OriginalLength > 2 || before == '~' {
+	if d == nil || d.OriginalLength > 2 {
 		return nil
 	}
 	d.Segment = seg.WithStop(seg.Start + d.OriginalLength)
@@ -795,8 +933,12 @@ func (bareLinkParser) Parse(parent ast.Node, r text.Reader, pc parser.Context) a
 		}
 		return nil
 	case '~':
-		// Runs of 3+ tildes are rejected by strikeParser, so skip them here so
-		// inputs like foo~~~http://example.org still autolink.
+		// Only inspect the start of a tilde run to prevent O(N^2) re-scanning on
+		// long runs like "a" + strings.Repeat("~", 64*1024). Runs of 3+ tildes are
+		// rejected by strikeParser, so skip them here for foo~~~http://example.org.
+		if seg.Start > 0 && source[seg.Start-1] == '~' {
+			return nil
+		}
 		k := 0
 		for k < len(line) && line[k] == '~' {
 			k++
@@ -901,9 +1043,9 @@ func isHostScanRune(r rune) bool {
 	return unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) || unicode.IsSymbol(r)
 }
 
-func isURLTrailingPunct(b byte) bool {
+func isHostOnlyTrailPunct(b byte) bool {
 	switch b {
-	case '?', '!', '.', ',', ':', '*', '_', '~', ';', ')':
+	case '!', ',', '*', '~', ';', ')':
 		return true
 	}
 	return false
@@ -913,6 +1055,7 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 	// Validate the host segment before scanning any path so invalid hosts fail
 	// in O(host-len) rather than scanning to EOL.
 	hostEnd := hostStart
+	seenTrailPunct := false
 	for hostEnd < len(s) {
 		c := s[hostEnd]
 		if c == '/' || c == '?' || c == '#' || c == '<' || c == '>' || c == '\'' || c == '"' || c == '`' {
@@ -922,7 +1065,19 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 			if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f' {
 				break
 			}
-			if isHostScanRune(rune(c)) || isURLTrailingPunct(c) {
+			if isHostOnlyTrailPunct(c) {
+				seenTrailPunct = true
+				hostEnd++
+				continue
+			}
+			if seenTrailPunct {
+				if c == '.' || c == ':' || c == '_' {
+					hostEnd++
+					continue
+				}
+				return 0
+			}
+			if isHostScanRune(rune(c)) {
 				hostEnd++
 				continue
 			}
@@ -932,13 +1087,35 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 		if unicode.IsSpace(r) {
 			break
 		}
-		if !isHostScanRune(r) {
+		if !isHostScanRune(r) || seenTrailPunct {
 			return 0
 		}
 		hostEnd += size
 	}
 	if hostEnd <= hostStart {
 		return 0
+	}
+	// Validate the host BEFORE scanning any path/query/fragment so inputs like
+	// repeated "(http://---/", "(http://a:b/", or "(www.a/" fail in O(host-len).
+	if hostEnd < len(s) {
+		switch s[hostEnd] {
+		case '/', '#':
+			if seenTrailPunct || !validAutolinkDomain(s[hostStart:hostEnd], isWWW) {
+				return 0
+			}
+		case '?':
+			if seenTrailPunct {
+				return 0
+			}
+			rawHost := s[hostStart:hostEnd]
+			if isWWW {
+				if trimmed := trimWWWDomainUnderscores(rawHost); len(trimmed) == 0 || !validAutolinkDomain(trimmed, true) {
+					return 0
+				}
+			} else if !validAutolinkDomain(bytes.TrimRight(rawHost, "?!.,:*_~;)"), false) {
+				return 0
+			}
+		}
 	}
 	// Now scan the remainder of the token (path/query/fragment) up to whitespace or delimiter.
 	end := hostEnd
@@ -1164,20 +1341,35 @@ func scanBareEmail(s []byte) int {
 	return len(email)
 }
 func (r markdownRenderer) renderBareAutoLink(w util.BufWriter, source []byte, node ast.Node, enter bool) (ast.WalkStatus, error) {
+	if err := r.limitErr(); err != nil {
+		return ast.WalkStop, err
+	}
 	if !enter {
 		return ast.WalkContinue, nil
 	}
 	n := node.(*bareAutoLink)
 	label := n.segment.Value(source)
 	url := n.prefix + string(label)
-	_, _ = w.WriteString("<a")
-	if r.safe(url) {
-		_, _ = w.WriteString(` href="`)
-		writeURL(w, url, false)
-		_ = w.WriteByte('"')
+	if _, err := w.WriteString("<a"); err != nil {
+		return ast.WalkStop, err
 	}
-	_ = w.WriteByte('>')
+	if r.safe(url) {
+		if _, err := w.WriteString(` href="`); err != nil {
+			return ast.WalkStop, err
+		}
+		if err := writeURL(w, url, false); err != nil {
+			return ast.WalkStop, err
+		}
+		if err := w.WriteByte('"'); err != nil {
+			return ast.WalkStop, err
+		}
+	}
+	if err := w.WriteByte('>'); err != nil {
+		return ast.WalkStop, err
+	}
 	r.writer.RawWrite(w, label)
-	_, _ = w.WriteString("</a>")
-	return ast.WalkContinue, nil
+	if _, err := w.WriteString("</a>"); err != nil {
+		return ast.WalkStop, err
+	}
+	return ast.WalkContinue, r.limitErr()
 }

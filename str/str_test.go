@@ -206,6 +206,13 @@ func TestMarkdownSecurityAndEdgeCases(t *testing.T) {
 		{"repeated-spaces", strings.Repeat("a ", 32*1024)},
 		{"repeated-invalid-http-hosts", strings.Repeat("(http://a[", 8*1024)},
 		{"repeated-invalid-www-hosts", strings.Repeat("(www.a[", 8*1024)},
+		{"repeated-dash-hosts-with-path", strings.Repeat("(http://---/", 16*1024)},
+		{"repeated-bang-hosts-with-path", strings.Repeat("(http://a!b/", 16*1024)},
+		{"repeated-bad-port-hosts-with-path", strings.Repeat("(http://a:b/", 16*1024)},
+		{"repeated-short-www-hosts-with-path", strings.Repeat("(www.a/", 16*1024)},
+		{"repeated-short-www-hosts-with-query", strings.Repeat("(www.a?", 16*1024)},
+		{"repeated-tilde-www-hosts", "a" + strings.Repeat("~~~www.a", 16*1024)},
+		{"repeated-tildes", "a" + strings.Repeat("~", 64*1024)},
 		{"trailing-semicolons", "http://example.com/" + strings.Repeat(";", 32*1024)},
 		{"backslash-lines-paragraph", strings.Repeat("\\\n", 15*1024)},
 		{"backslash-lines-heading", strings.Repeat("\\\n", 15*1024) + "===\n"},
@@ -219,7 +226,7 @@ func TestMarkdownSecurityAndEdgeCases(t *testing.T) {
 		})
 	}
 
-	// H2: table cell amplification ceiling.
+	// H2: single-table and cumulative multi-table cell amplification ceilings.
 	cols := 600
 	header := strings.Repeat("a|", cols) + "a\n"
 	delim := strings.Repeat("-|", cols) + "-\n"
@@ -231,11 +238,24 @@ func TestMarkdownSecurityAndEdgeCases(t *testing.T) {
 	if _, err := MarkdownWithLimits(wideTable, format.DefaultLimits()); !errors.Is(err, format.ErrLimitExceeded) {
 		t.Fatalf("wide table MarkdownWithLimits: want ErrLimitExceeded, got %v", err)
 	}
+	smallTable := strings.Repeat("a|", 19) + "a\n" + strings.Repeat("-|", 19) + "-\n" + strings.Repeat("x\n", 9) // 10*20 = 200 cells
+	manyTables := strings.Repeat(smallTable+"\n", 10)                                                            // 2,000 cells total
+	if _, err := MarkdownWithLimits(manyTables, format.Limits{MaxOutputBytes: 1 << 20, MaxCollectionItems: 500}); !errors.Is(err, format.ErrLimitExceeded) {
+		t.Fatalf("multi-table cumulative limit: want ErrLimitExceeded, got %v", err)
+	}
 
-	// H3: reference-link output expansion & input byte limits.
+	// H3: reference-link output expansion aborts early (bounded CPU & memory) and enforces input byte limits.
 	refBomb := "[a]: https://example.com/" + strings.Repeat("x", 1024) + "\n\n" + strings.Repeat("[a] ", 100)
 	if _, err := MarkdownWithLimits(refBomb, format.Limits{MaxOutputBytes: 4096, MaxCollectionItems: 1000}); !errors.Is(err, format.ErrLimitExceeded) {
 		t.Fatalf("reference bomb MarkdownWithLimits: want ErrLimitExceeded, got %v", err)
+	}
+	bigRefBomb := "[a]: https://example.com/" + strings.Repeat("x", 64*1024) + "\n\n" + strings.Repeat("[a]", 10_000)
+	start := time.Now()
+	if _, err := MarkdownWithLimits(bigRefBomb, format.Limits{MaxOutputBytes: 256 * 1024, MaxCollectionItems: 1000}); !errors.Is(err, format.ErrLimitExceeded) {
+		t.Fatalf("big reference bomb MarkdownWithLimits: want ErrLimitExceeded, got %v", err)
+	}
+	if elapsed := time.Since(start); elapsed > 500*time.Millisecond {
+		t.Fatalf("big reference bomb took %v (expected early abort)", elapsed)
 	}
 	if _, err := InlineMarkdownWithLimits(refBomb, format.Limits{MaxOutputBytes: 4096, MaxCollectionItems: 1000}); !errors.Is(err, format.ErrLimitExceeded) {
 		t.Fatalf("reference bomb InlineMarkdownWithLimits: want ErrLimitExceeded, got %v", err)
