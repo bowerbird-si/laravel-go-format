@@ -37,6 +37,86 @@ For PHP's `strtotime` / `date_create` entry points, call `carbon.Strtotime(s, zo
 | `carbon.ToDateString(d)` / `ToTimeString` / `ToDateTimeString` | Common `Y-m-d`, `H:i:s`, and `Y-m-d H:i:s` shorthands. | `"2026-12-07"` |
 | `ToISO8601String` / `ToISOString` / `ToAtomString` / `ToRFC2822String` / `ToCookieString` / `ToRSSString` / `ToW3CString` | Standard wire formats. | Standard timestamp string |
 
+```go
+ref := carbon.FromTime(time.Date(2026, 12, 3, 14, 30, 7, 123456000, time.UTC))
+brussels, _ := ref.SetTimezone("Europe/Brussels")
+
+fmt.Println(carbon.Format(brussels, `o-\WW`))                // 2026-W49
+fmt.Println(carbon.Format(brussels, "l jS F"))               // Thursday 3rd December
+fmt.Println(carbon.TranslatedFormat(brussels, "l j F Y", "nl")) // donderdag 3 december 2026
+fmt.Println(carbon.ISOFormat(brussels, "D MMMM YYYY", "fr"))    // 3 décembre 2026
+fmt.Println(carbon.Calendar(brussels, brussels, "en"))          // Today at 3:30 PM
+```
+
+### PHP date format letters
+
+`carbon.Format(d, pattern)` interprets PHP's bare format letters. A backslash escapes the next character, and unrecognized characters pass through unchanged. Examples below use `2026-12-03 14:30:07.123456` in `Europe/Brussels` (`+01:00`, CET):
+
+| Letter | Meaning | Example |
+| --- | --- | --- |
+| `d` | Day of month, two digits | `03` |
+| `D` | Weekday abbreviation | `Thu` |
+| `j` | Day of month | `3` |
+| `l` | Full weekday name | `Thursday` |
+| `N` | ISO weekday (Monday = 1) | `4` |
+| `S` | English ordinal suffix | `rd` |
+| `w` | Weekday number (Sunday = 0) | `4` |
+| `z` | Day of year (January 1 = 0) | `336` |
+| `W` | ISO week number, two digits | `49` |
+| `F` | Full month name | `December` |
+| `m` | Month number, two digits | `12` |
+| `M` | Month abbreviation | `Dec` |
+| `n` | Month number | `12` |
+| `t` | Number of days in the month | `31` |
+| `L` | Leap year flag (`1` or `0`) | `0` |
+| `o` | ISO week-numbering year | `2026` |
+| `X` | Year with explicit sign | `+2026` |
+| `x` | Year with sign only when needed | `2026` |
+| `Y` | Four-digit year | `2026` |
+| `y` | Two-digit year | `26` |
+| `a` | Lowercase meridiem | `pm` |
+| `A` | Uppercase meridiem | `PM` |
+| `B` | Swatch Internet Time in whole beats | `604` |
+| `g` | 12-hour clock | `2` |
+| `G` | 24-hour clock | `14` |
+| `h` | 12-hour clock, two digits | `02` |
+| `H` | 24-hour clock, two digits | `14` |
+| `i` | Minute, two digits | `30` |
+| `s` | Second, two digits | `07` |
+| `u` | Microseconds, six digits | `123456` |
+| `v` | Milliseconds, three digits | `123` |
+| `e` | Timezone identifier | `Europe/Brussels` |
+| `I` | Daylight saving flag (`1` or `0`) | `0` |
+| `O` | UTC offset without colon | `+0100` |
+| `P` | UTC offset with colon | `+01:00` |
+| `p` | Colonized offset (`Z` for UTC) | `+01:00` |
+| `T` | Timezone abbreviation | `CET` |
+| `Z` | Offset in seconds east of UTC | `3600` |
+| `c` | ISO 8601 date and time | `2026-12-03T14:30:07+01:00` |
+| `r` | RFC 2822 date and time | `Thu, 03 Dec 2026 14:30:07 +0100` |
+| `U` | Whole Unix seconds | `1796304607` |
+
+### Carbon string conversions
+
+Using the same `Europe/Brussels` instant (`2026-12-03 14:30:07.123456+01:00`):
+
+| Carbon PHP method | Go helper | Output |
+| --- | --- | --- |
+| `toIso8601String()` | `carbon.ToISO8601String(d)` | `2026-12-03T14:30:07+01:00` |
+| `toISOString()` | `carbon.ToISOString(d, false)` | `2026-12-03T13:30:07.123456Z`, `true` |
+| `toDateString()` | `carbon.ToDateString(d)` | `2026-12-03` |
+| `toTimeString()` | `carbon.ToTimeString(d)` | `14:30:07` |
+| `toDateTimeString()` | `carbon.ToDateTimeString(d)` | `2026-12-03 14:30:07` |
+| `toAtomString()` | `carbon.ToAtomString(d)` | `2026-12-03T14:30:07+01:00` |
+| `toRfc2822String()` | `carbon.ToRFC2822String(d)` | `Thu, 03 Dec 2026 14:30:07 +0100` |
+| `toFormattedDateString()` | `carbon.ToFormattedDateString(d)` | `Dec 3, 2026` |
+| `toDayDateTimeString()` | `carbon.ToDayDateTimeString(d)` | `Thu, Dec 3, 2026 2:30 PM` |
+| `toCookieString()` | `carbon.ToCookieString(d)` | `Thursday, 03-Dec-2026 14:30:07 CET` |
+| `toRssString()` | `carbon.ToRSSString(d)` | `Thu, 03 Dec 2026 14:30:07 +0100` |
+| `toW3cString()` | `carbon.ToW3CString(d)` | `2026-12-03T14:30:07+01:00` |
+
+Pass `keepOffset = true` to `carbon.ToISOString(d, true)` to keep the local offset instead of converting to UTC, or pass an optional precision (`"millisecond"`, `"microsecond"`, `"minute"`, `"second"`) to `carbon.ToDateTimeString`.
+
 ## Relative wording (`DiffForHumans`)
 
 `carbon.DiffForHumans(date, reference, explicitOther, options...)` keeps Carbon's two comparison modes distinct via the boolean third argument:
@@ -84,6 +164,13 @@ fr, err := carbon.DiffForHumans(seen, now, false, carbon.HumanOptions{Locale: "f
 utc := carbon.FromTime(time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC))
 converted, err := utc.SetTimezone("Europe/Brussels")  // "2026-12-07 10:00 CET"
 shifted, err := utc.ShiftTimezone("Europe/Brussels")  // "2026-12-07 09:00 CET"
+
+jan31 := carbon.FromTime(time.Date(2026, 1, 31, 9, 0, 0, 0, time.UTC))
+clamped, err := jan31.AddUnit("month", 1, false)      // 2026-02-28 (no overflow)
+monthStart, err := utc.StartOf("month")               // 2026-12-01 00:00:00
+nextFri := utc.Next(time.Friday)                      // 2026-12-11 00:00:00
+hours, err := utc.DiffInUnit(nextFri, "hour", carbon.DifferenceOptions{Absolute: true})
+inRange := utc.Between(monthStart, nextFri, true)     // true
 ```
 
 ## Intervals and recurring periods

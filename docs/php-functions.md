@@ -43,6 +43,14 @@ Use `php.TryValue(x)` instead of `php.Value(x)` on untrusted or deeply nested Go
 
 - `php.Echo(x)` formats floats, booleans, and scalars the way PHP's `echo` / `(string)` cast does (`0.1 + 0.2` -> `"0.3"`).
 
+```go
+fmt.Println(php.NumberFormat(format.Float(1234.5), 2))              // 1,234.50 <nil>
+fmt.Println(php.NumberFormatWith(format.Float(1234.5), 2, ",", " ")) // 1 234,50 <nil>
+fmt.Println(php.RoundWith(format.Float(2.5), 0, php.HalfEven))      // 2
+fmt.Println(php.RoundWith(format.Float(2.5), 0, php.HalfAwayFromZero)) // 3
+fmt.Println(php.Echo(0.1 + 0.2))                                    // 0.3
+```
+
 ## `Sprintf` and string/byte utilities
 
 `php.Sprintf` (and `SprintfBytes`, `SprintfWithLimits`, `SprintfBytesWithLimits`, `SprintfPHP85`, `Fprintf`, `Printf`, `Vprintf`) follow PHP's format specification, including positional argument swapping:
@@ -66,6 +74,28 @@ php.Htmlspecialchars(`<a href="x">A & 'B'</a>`) // "&lt;a href=&quot;x&quot;&gt;
 php.StripTags(`<p>Hello <b>world</b></p>`, "<b>") // "Hello <b>world</b>"
 php.Urlencode("a b+c")                           // "a+b%2Bc"
 php.Rawurlencode("a b+c")                        // "a%20b%2Bc"
+```
+
+Replace multiple terms, wrap text, convert line breaks and encode base64 with the matching PHP helpers:
+
+```go
+translated, _ := php.Strtr("hi {name}", map[string]string{"{name}": "team"}) // "hi team"
+replaced, count, _ := php.StrReplace("foo", "bar", "foo and foo")            // "bar and bar", 2
+wrapped, _ := php.WordwrapWith("alpha beta gamma", 10, "\n", false)          // "alpha beta\ngamma"
+br := php.Nl2br("line 1\nline 2")                                            // "line 1<br />\nline 2"
+fmt.Println(translated, replaced, count, string(wrapped), br)
+```
+
+## Resource budgets (`format.Limits`)
+
+Entry points that can expand output or traverse nested inputs provide `*WithLimits` variants (`php.NumberFormatWithLimits`, `php.SprintfWithLimits`, `php.PregSplitWithLimits`, `php.JSONEncodeWithLimits`, `str.MarkdownWithLimits`, `number.WithLimits`). Pass a tighter `format.Limits` struct for untrusted templates or inputs so oversized output fails with `format.ErrLimitExceeded`:
+
+```go
+tight := format.DefaultLimits()
+tight.MaxOutputBytes = 64
+
+_, err := php.SprintfWithLimits("%100s", tight, "x")
+fmt.Println(errors.Is(err, format.ErrLimitExceeded)) // true
 ```
 
 ## `PregSplit` and bounded regex budgets

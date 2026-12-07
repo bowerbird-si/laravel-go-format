@@ -66,6 +66,33 @@ Every formatting and parsing helper exists both at the package level (using `en`
 - `WithAfter(after)` / `WithUntil(until)` — thresholds for `Spell`: values at or below `after` or at or above `until` return formatted digits instead of words.
 - `WithStart(n)` / `WithOffset(n)` / `WithLimits(limits)` — range bounds and item cap for `Pairs`. Matching Laravel's `Number::pairs`, `WithOffset` defaults to `1` (`[0,4] [5,9] [10,10]`); pass `WithOffset(format.Int(0))` for contiguous half-open ranges (`[0,5] [5,10]`).
 
+### Units, spelling and range examples
+
+```go
+fmt.Println(number.FileSize(format.Int(2048), number.WithPrecision(1)))            // 2.0 KB
+fmt.Println(number.Abbreviate(format.Int(1250000), number.WithPrecision(1)))       // 1.2M
+fmt.Println(number.ForHumans(format.Int(1250000), number.WithMaxPrecision(2)))     // 1.25 million
+fmt.Println(number.Summarize(format.Int(1500), number.WithUnits(map[int]string{3: " k"}), number.WithMaxPrecision(2))) // 1.5 k
+
+ord, _ := number.Ordinal(format.Int(3))       // "3rd"
+spelled, _ := number.Spell(format.Int(42))    // "forty-two"
+spelledOrd, _ := number.SpellOrdinal(format.Int(3)) // "third"
+fmt.Println(ord, spelled, spelledOrd)
+```
+
+Clamp values, strip trailing decimal zeroes, and split pagination or histogram ranges with `Clamp`, `Trim` and `Pairs`:
+
+```go
+clamped := number.Clamp(format.Int(15), format.Int(0), format.Int(10)) // 10
+trimmed := number.Trim(format.Float(12.0))                             // 12 (exact int64)
+
+disjoint, _ := number.Pairs(format.Int(10), format.Int(5))
+// [0,4] [5,9] [10,10]
+
+contiguous, _ := number.Pairs(format.Int(10), format.Int(5), number.WithOffset(format.Int(0)))
+// [0,5] [5,10]
+```
+
 ## Parsing localized input
 
 Parse formatted numbers back with `Parse`, `ParseInt`, or `ParseFloat` on the package or on a specific `number.Locale`, and always check the returned `ok` boolean:
@@ -88,6 +115,11 @@ Choose the package based on which PHP function you are porting:
 | Tie rounding | **Half-to-even** (`2.5` -> `"2"`, `1.25M` -> `"1.2M"`) | **Half-away-from-zero** (`2.5` -> `"3"`, `1.005` -> `"1.01"`) |
 | Separators | Locale-driven (`,` / `.` / `\u00a0` / `\u202f`) | Fixed `.` and `,` (or custom via `NumberFormatWith`) |
 | View helpers | `number_decimal`, `number_currency`, `number_percentage`, `number_file_size`, `number_abbreviate` | `number_format` |
+
+```go
+icuHalfEven := number.Format(format.Float(2.5), number.WithPrecision(0)) // "2"
+phpHalfUp, _ := php.NumberFormat(format.Float(2.5), 0)                   // "3"
+```
 
 ## Laravel view helpers
 

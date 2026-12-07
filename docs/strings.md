@@ -47,6 +47,14 @@ Common Laravel case and word helpers work on UTF-8 strings:
 
 `str.Plural`, `str.PluralPascal`, `str.PluralStudly`, and `str.Counted` accept an optional `format.PhpNumber` count so `1` stays singular and plural or fractional counts inflect the same way as Laravel. For PHP's `MB_CASE_*` numeric modes, call `str.ConvertCase(s, mode)`.
 
+```go
+fmt.Println(str.Headline("release_notes_2026"))              // Release Notes 2026
+fmt.Println(str.Apa("a guide to go formatting"))             // A Guide to Go Formatting
+fmt.Println(str.Plural("criterion", format.Int(2)))          // criteria
+fmt.Println(str.Singular("criteria"))                        // criterion
+fmt.Println(str.Counted("city", format.Int(1200)))           // 1,200 cities
+```
+
 ## Display-width truncation, excerpts, masking, padding, and wrapping
 
 `str.Limit` follows PHP's `mb_strimwidth` width rules (East Asian wide characters count as 2 columns), not byte length or rune count:
@@ -69,6 +77,16 @@ Other text shaping helpers:
 - `str.PadBoth(s, 6, "-")`, `str.PadLeft(s, 5, "0")`, `str.PadRight(s, 5, ".")` — Unicode rune padding.
 - `str.Wrap(s, "[", "]")` and `str.Unwrap(s, "[", "]")` — adds or strips surrounding delimiters.
 - `str.After`, `str.AfterLast`, `str.Before`, `str.BeforeLast`, `str.Between`, `str.BetweenFirst`, `str.ChopStart`, `str.ChopEnd`, `str.Start`, `str.Finish`, `str.Take`, `str.Substr`, `str.SubstrReplace`, `str.CharAt`, `str.Reverse` — slicing and boundary utilities.
+
+```go
+masked, _ := str.Mask("user-secret-token", "*", 5, 6) // "user-******-token"
+excerpt, ok := str.Excerpt("Shipping updates for winter orders", "winter", str.ExcerptOptions{
+	Radius:   format.Int(8),
+	Omission: "…",
+})
+inner := str.Between("order-[42]-ok", "[", "]") // "42"
+fmt.Println(masked, excerpt, ok, inner)
+```
 
 ## Markdown and inline Markdown
 
@@ -113,6 +131,16 @@ inline, err := str.InlineMarkdownWithLimits("Click [here](javascript:alert(1)) a
 - `str.UUID7(at...)` and `str.ULID(at...)` — monotonic time-ordered identifiers. Pass an explicit `time.Time` (for example `str.UUID7(fixedTime)` or `str.ULID(fixedTime)`) instead of PHP's global freeze/factory hooks.
 - Validate formats with `str.IsUUID(id, version...)`, `str.IsULID(id)`, `str.IsURL(s, protocols...)`, `str.IsJSON(s)`, and `str.IsASCII(s)`.
 
+```go
+fixed := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+id, _ := str.UUID7(fixed)
+ulid, _ := str.ULID(fixed)
+pwd, _ := str.Password(str.PasswordOptions{Length: 24, Letters: true, Numbers: true, Symbols: true})
+
+fmt.Println(str.IsUUID(id), str.IsULID(ulid), len(pwd)) // true true 24
+fmt.Println(str.IsURL("https://oss.bowerbird.si", "https")) // true
+```
+
 ## Fluent `Stringable` chains and `Scan`
 
 `str.Of(s)` returns an immutable `str.Stringable`. Every transformation returns a new `Stringable`; call `.String()` (or `.ToString()`) at the end:
@@ -141,6 +169,15 @@ Because Go does not have dynamic runtime macros, all `Stringable` methods are st
 - `str.ReplaceMatchesFunc` passes a `str.RegexMatch` with indexed `Groups []RegexCapture` and named `Named map[string]RegexCapture` where each capture holds `Text` and byte `Offset` (`-1` if unmatched).
 - Regex calls enforce a 50 ms match timeout, a 16 KiB pattern cap, a 256 KiB expanded pattern cap, and `format.DefaultLimits()`. Invalid syntax returns `format.ErrInvalidArgument`, unsupported PCRE constructs return `format.ErrUnsupported`, and exhausted budgets return `format.ErrLimitExceeded`.
 - Package-level functions default to PHP 8.4 Unicode and regex tables (`str.PHP84`). Call methods on `str.PHP85` (for example `str.PHP85.Upper(s)` or `str.PHP85.Limit(s, width)`) when you need PHP 8.5 Unicode table behavior.
+
+```go
+ver, _ := str.Match(`/v([0-9]+\.[0-9]+)/`, "release v1.24 ready") // "1.24"
+all, _ := str.MatchAll(`/[0-9]+/`, "a1 b22 c333")                  // ["1", "22", "333"]
+rewritten, _ := str.ReplaceMatchesFunc(`/(?P<tag>[a-z]+):(?P<id>[0-9]+)/`, "item:42", func(m str.RegexMatch) string {
+	return strings.ToUpper(m.Named["tag"].Text) + "#" + m.Named["id"].Text
+}) // "ITEM#42"
+fmt.Println(ver, all, rewritten, str.Is("orders.*", "orders.created"))
+```
 
 ## Array lookups and joins (`arr`)
 
