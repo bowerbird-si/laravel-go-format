@@ -26,7 +26,7 @@ keeps timestamps and generator state caller-scoped.
 - UUIDv7 increments entropy by one within a millisecond. The PHP library can
   use random increments. Tests compare properties, not generated IDs.
 - Global `Str` factory, sequence, and freeze hooks are not provided; pass
-  explicit timestamps to `str.Uuid7At` and `str.UlidAt` instead.
+  explicit timestamps to `str.UUID7(at)` and `str.ULID(at)` instead.
 - Go's Stringable methods are statically declared. There is no process-wide
   `Str::macro` registry.
 - Custom Carbon translation catalogs are planned and not yet available.

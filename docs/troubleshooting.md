@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common pitfalls with PHP vs ICU rounding, pre-scaled percentages, SlugOptions zero values, PhpArray vs stdClass, Carbon locales and template helpers.
+Common pitfalls with PHP vs ICU rounding, pre-scaled percentages, option struct zero values, PhpArray vs stdClass, Carbon locales, and template helpers.
 
 ## Error reference (`format.Error` and sentinels)
 
@@ -10,11 +10,11 @@ Match errors from any subpackage with `errors.Is(err, format.Err...)` or inspect
 | --- | --- | --- | --- |
 | `format.ErrInvalidArgument` | `KindInvalidArgument` | Invalid format specifier, locale ID, timezone, regex delimiter, zero step in `number.Pairs`, or invalid date string | Validate format/locale inputs before calling or inspect `err.Error()` |
 | `format.ErrTypeError` | `KindTypeError` | Incompatible `php.PhpValue` kind passed to a PHP helper | Pass a typed `format.PhpNumber` or `php.PhpValue` |
-| `format.ErrArgumentCount` | `KindArgumentCount` | Too few arguments for a `php.Sprintf` / `php.Vsprintf` format string | Supply an argument for every placeholder |
-| `format.ErrJSONException` | `KindJSONException` | Non-finite float, invalid UTF-8 without substitution flag, or depth overflow in `php.JSONEncode` | Pass JSON flags (such as partial-output flags) or sanitize inputs |
+| `format.ErrArgumentCount` | `KindArgumentCount` | Too few arguments for a `php.Sprintf` / `php.Vprintf` format string | Supply an argument for every placeholder |
+| `format.ErrJSONException` | `KindJSONException` | Non-finite float, invalid UTF-8 without substitution flag, or depth overflow in `php.JSONEncode` | Pass JSON flags (such as `php.JSONPartialOutputOnError`) or sanitize inputs |
 | `format.ErrArrayIndexOverflow` | `KindArrayIndexOverflow` | Appending to a `*php.PhpArray` whose highest integer key is `math.MaxInt64` | Use string keys or bounded indexes |
 | `format.ErrUnsupported` | `KindUnsupported` | Unsupported regex modifier, encoding, or ICU locale rule set | Check supported flags/locales or use Go-native alternatives |
-| `format.ErrLimitExceeded` | `KindLimitExceeded` | Output exceeded `Limits.MaxOutputBytes`, collection exceeded item limit, or regex exceeded budget | Raise `Limits` deliberately or paginate input |
+| `format.ErrLimitExceeded` | `KindLimitExceeded` | Output exceeded `Limits.MaxOutputBytes`, collection exceeded item limit, depth reached `ArrayDepthLimit`, or regex exceeded budget | Raise `Limits` deliberately or paginate input |
 | `format.ErrWriteFailed` | `KindWriteFailed` | Underlying `io.Writer` returned an error during `php.Fprintf` / write | Inspect the underlying writer error |
 
 ## `number.Format` and `php.NumberFormat` round halves differently
@@ -32,6 +32,14 @@ Match errors from any subpackage with `errors.Is(err, format.Err...)` or inspect
 **Cause:** Matching Laravel's `Number::percentage()`, `number.Percentage` takes the already-scaled percentage (`12.5`), then divides by `100` internally before passing it to the ICU percent pattern.
 
 **Fix:** Pass `format.Float(12.5)` for `12.5%` (or multiply a ratio by `100` first).
+
+## `number.Pairs` returns `[0,4] [5,9] [10,10]` instead of `[0,5] [5,10]`
+
+**Symptom:** `number.Pairs(format.Int(10), format.Int(5))` emits three pairs ending at `4`, `9`, and `10`.
+
+**Cause:** Matching Laravel's `Number::pairs(10, 5)`, the default offset is `1` so adjacent inclusive buckets do not overlap.
+
+**Fix:** Pass `number.WithOffset(format.Int(0))` when you want contiguous half-open boundaries (`[0,5] [5,10]`).
 
 ## Large integers lose their last digit
 
@@ -56,6 +64,14 @@ str.Slug("Café & tea", str.SlugOptions{
 })
 ```
 
+## `str.Markdown` collapses soft line breaks when `MarkdownOptions` is passed
+
+**Symptom:** `str.Markdown("line 1\nline 2", str.MarkdownOptions{HTMLInput: "strip"})` renders `"<p>line 1line 2</p>\n"` with no newline between lines.
+
+**Cause:** The Go zero value of `MarkdownOptions.SoftBreak` is `""`.
+
+**Fix:** Set `SoftBreak: "\n"` (or `"<br />\n"`) whenever you construct `str.MarkdownOptions` explicitly.
+
 ## `str.Limit` cuts CJK or emoji strings earlier than expected
 
 **Symptom:** `str.Limit("東京タワー", 4, str.LimitOptions{End: "…"})` returns `"東京…"` (2 runes) instead of 4 runes.
@@ -64,13 +80,21 @@ str.Slug("Café & tea", str.SlugOptions{
 
 **Fix:** Choose the width limit in display columns, or use `str.Substr` / `str.Take` when you want character counts instead of display width.
 
+## `php.Sprintf` re-reads argument 1 after positional placeholders
+
+**Symptom:** `php.Sprintf("%2$s: %1$04d (%.1f%%)", 42, "Invoice", 21.0)` prints `"Invoice: 0042 (42.0%)"` instead of `"(21.0%)"`.
+
+**Cause:** Matching PHP's `sprintf()`, numbered placeholders (`%2$s`, `%1$04d`) do not advance the unnumbered sequential argument index, so the subsequent `%.1f` reads argument 1 (`42`).
+
+**Fix:** Number every placeholder explicitly when using positional arguments: `php.Sprintf("%2$s: %1$04d (%3$.1f%%)", 42, "Invoice", 21.0)`.
+
 ## `arr.Get` returns the fallback on `php.NewObject(...)`
 
 **Symptom:** `arr.Get(php.NewObject(...), "meta.region", "US")` always returns `"US"`.
 
 **Cause:** `php.NewObject` constructs a PHP `stdClass` (`php.KindObject`). Matching Laravel's `Arr::accessible(new stdClass())`, `arr.Get` only traverses `php.KindArray` values.
 
-**Fix:** Build ordered associative arrays with `php.NewArray()` and `.Insert(php.StringKey(...), ...)`, or pass a Go `map[string]any` when lexical key order is acceptable.
+**Fix:** Build ordered associative arrays with `php.NewArray()` and `.Insert(php.StringKey(...), ...)`, pass `associative = true` to `php.JSONDecodeWith`, or pass a Go `map[string]any` when lexical key order is acceptable.
 
 ## Go map keys come out in alphabetical order instead of insertion order
 
@@ -100,6 +124,14 @@ go build -tags carbon_locale_all ./...
 
 **Fix:** Pass `false` as the third argument when comparing against the current clock, or override `carbon.HumanOptions{Syntax: carbon.DiffRelativeToNow}`.
 
+## `SetTimezone` changed the wall clock time unexpectedly
+
+**Symptom:** Calling `utcDate.SetTimezone("Europe/Brussels")` turns `09:00 UTC` into `10:00 CET`, when you wanted `09:00 CET`.
+
+**Cause:** `SetTimezone` preserves the instant in time and converts its civil representation to the new zone.
+
+**Fix:** Call `utcDate.ShiftTimezone("Europe/Brussels")` to keep the `09:00` wall clock and reinterpret it in Brussels time.
+
 ## Regex or repeat helpers fail with `format.ErrLimitExceeded` or `format.ErrUnsupported`
 
 **Symptom:** `php.PregSplit`, `str.Match`, or `php.StrRepeat` returns an error matching `format.ErrLimitExceeded` or `format.ErrUnsupported`.
@@ -127,6 +159,7 @@ go build -tags carbon_locale_all ./...
 ## Next steps
 
 - [Getting started](getting-started.md) — install the module and register `formatting.Package(...)`.
+- [API reference](api-reference.md) — index of all exported functions, types, and options.
 - [Migrating from PHP](migrating-from-php.md) — call mapping and key PHP-to-Go semantic differences.
 - [Cookbook](cookbook.md) — compiled recipes covering locales, Carbon periods, and templates.
-- [Parity](parity.md) — tested PHP 8.5 and Laravel 13.45.0 coverage and intentional divergences.
+- [Parity](parity.md) — tested `illuminate/support` 13.39.0 coverage and intentional divergences.

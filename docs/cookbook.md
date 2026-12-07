@@ -1,6 +1,6 @@
 # Cookbook
 
-End-to-end recipes for slugs, multi-locale numbers, Carbon schedules, PHP payloads, resource limits and Laravel for Go templates.
+End-to-end recipes for slugs, Markdown policies, multi-locale numbers, Carbon schedules, PHP payloads, limits, and Laravel templates.
 
 Every snippet below is compiled and verified in [cookbook_test.go](../cookbook_test.go) and [laravel/cookbook_test.go](../laravel/cookbook_test.go).
 
@@ -335,8 +335,191 @@ Output rendered for the template above:
 <script>const state = JSON.parse('{\u0022currency\u0022:\u0022EUR\u0022,\u0022draft\u0022:false}');</script>
 ```
 
+## 7. Render user Markdown with safe HTML policies and GFM tables
+
+Render untrusted user comments with raw HTML stripped or escaped and unsafe URL schemes blocked, while keeping GFM tables (including escaped pipes `\|`) working identically to League CommonMark.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/bowerbird-si/laravel-go-format/str"
+)
+
+func main() {
+	// GFM table with an escaped pipe inside a cell.
+	tableInput := "| Expr | Status |\n| --- | --- |\n| a \\| b | ok |\n"
+	fmt.Print(str.Markdown(tableInput))
+
+	// Strip raw HTML and disable javascript:/vbscript:/file:/non-image data: links.
+	comment := "See <script>alert(1)</script>[docs](javascript:alert(1)) and **notes**."
+	stripped := str.Markdown(comment, str.MarkdownOptions{
+		HTMLInput:        "strip",
+		AllowUnsafeLinks: false,
+		SoftBreak:        "\n",
+	})
+	fmt.Print(stripped)
+	// <p>See alert(1)<a>docs</a> and <strong>notes</strong>.</p>
+
+	// Escape raw HTML in single-line inline labels.
+	inline := str.InlineMarkdown("Use `<b>` or <em>emphasis</em> with [site](https://example.com)", str.MarkdownOptions{
+		HTMLInput:        "escape",
+		AllowUnsafeLinks: false,
+		SoftBreak:        "\n",
+	})
+	fmt.Print(inline)
+	// Use <code>&lt;b&gt;</code> or &lt;em&gt;emphasis&lt;/em&gt; with <a href="https://example.com">site</a>
+}
+```
+
+Always set `SoftBreak: "\n"` when constructing a custom `str.MarkdownOptions` struct if you want newline soft breaks; the Go zero value `""` joins soft-wrapped lines directly.
+
+## 8. Round-trip multi-locale numbers across ICU snapshots
+
+Use separate immutable `number.Locale` instances when serving users in French (`fr`), German (`de`), or Indian English (`en_IN`) concurrently, and parse formatted values back into Go numbers.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	format "github.com/bowerbird-si/laravel-go-format"
+	"github.com/bowerbird-si/laravel-go-format/number"
+)
+
+func main() {
+	fr76, err := number.NewLocale("fr", number.ICU76)
+	if err != nil {
+		panic(err)
+	}
+	fr76 = fr76.WithCurrency("EUR")
+
+	enIN, err := number.NewLocale("en_IN", number.ICU76)
+	if err != nil {
+		panic(err)
+	}
+
+	eur, _ := fr76.Currency(format.Float(1234.5), "")
+	indian := enIN.Format(format.Int(1234567))
+
+	parsedFR, okFR := fr76.ParseFloat("1\u202f234,50")
+	parsedIN, okIN := enIN.ParseInt("12,34,567")
+
+	fmt.Printf("%q %q\n", eur, indian)
+	// "1\u202f234,50\u00a0€" "12,34,567"
+	fmt.Println(okFR, parsedFR, okIN, parsedIN)
+	// true 1234.5 true 1234567
+}
+```
+
+## 9. Build DST-safe schedules, timezone shifts, and interval breakdowns
+
+Combine `ShiftTimezone` (keep the wall clock and attach a zone), `SetTimezone` (convert an instant to UTC), exclusive `carbon.Period` bounds, and `DiffAsCarbonInterval`.
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/bowerbird-si/laravel-go-format/carbon"
+)
+
+func main() {
+	// Reinterpret 09:00 wall clock on EU DST spring-forward day as Brussels local time.
+	wall := carbon.FromTime(time.Date(2026, 3, 29, 9, 0, 0, 0, time.UTC))
+	brusselsWall, err := wall.ShiftTimezone("Europe/Brussels")
+	if err != nil {
+		panic(err)
+	}
+	utcInstant, err := brusselsWall.SetTimezone("UTC")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(carbon.Format(brusselsWall, "Y-m-d H:i T")) // 2026-03-29 09:00 CEST
+	fmt.Println(carbon.Format(utcInstant, "Y-m-d H:i T"))   // 2026-03-29 07:00 UTC
+
+	// Half-open recurring period [start, end) with a 1-week step.
+	start := carbon.FromTime(time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC))
+	end := carbon.FromTime(time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC))
+	step, err := carbon.IntervalOf("week", 1)
+	if err != nil {
+		panic(err)
+	}
+	period, err := carbon.NewPeriod(start).WithInterval(step)
+	if err != nil {
+		panic(err)
+	}
+	dates, err := period.WithEnd(end).Excluding(false, true).ToArray()
+	if err != nil {
+		panic(err)
+	}
+	for _, d := range dates {
+		fmt.Println(carbon.ToDateString(d))
+	}
+	// 2026-12-01
+	// 2026-12-08
+
+	diff := carbon.DiffAsCarbonInterval(start, end, true)
+	label, err := diff.ForHumans(carbon.HumanOptions{Parts: 2, Join: true})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(label) // 2 weeks
+}
+```
+
+## 10. Decode, preserve key order, and safely embed PHP JSON payloads
+
+Decode JSON into an ordered associative PHP array (`associative = true`) vs a `stdClass` object (`associative = false`), re-encode with Blade HTML-escaping flags while keeping key order intact, and produce a safe inline JavaScript expression via `js.From`.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/bowerbird-si/laravel-go-format/arr"
+	"github.com/bowerbird-si/laravel-go-format/js"
+	"github.com/bowerbird-si/laravel-go-format/php"
+)
+
+func main() {
+	raw := `{"z":1,"a":"<script>x</script>","items":[10,20]}`
+
+	assoc, err := php.JSONDecodeWith(raw, true, 512, php.JSONNone)
+	if err != nil {
+		panic(err)
+	}
+	obj, err := php.JSONDecodeWith(raw, false, 512, php.JSONNone)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(arr.Accessible(assoc), arr.Accessible(obj)) // true false
+
+	encoded, err := php.JSONEncode(assoc, php.JSONBlade|php.JSONUnescapedUnicode)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(encoded)
+	// {"z":1,"a":"\u003Cscript\u003Ex\u003C\/script\u003E","items":[10,20]}
+
+	expr, err := js.From(assoc, php.JSONNone, 512)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(expr)
+	// JSON.parse('{\u0022z\u0022:1,\u0022a\u0022:\u0022\\u003Cscript\\u003Ex\\u003C\\\/script\\u003E\u0022,\u0022items\u0022:[10,20]}')
+}
+```
+
 ## Next steps
 
 - [Getting started](getting-started.md) — install the module and register Laravel view helpers.
+- [API reference](api-reference.md) — index of all exported functions, types, and options.
 - [Migrating from PHP](migrating-from-php.md) — call mapping and PHP-to-Go differences.
 - [Troubleshooting](troubleshooting.md) — `format.Error` sentinels, rounding, and timezone fixes.

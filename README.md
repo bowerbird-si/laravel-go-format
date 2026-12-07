@@ -60,7 +60,7 @@ with zero differences.
 ## Differences from PHP
 
 - UUIDv7 increments entropy by one within a millisecond. The PHP library can use random increments.
-- Global `Str` UUID, ULID, and random-string factory/sequence/freeze hooks are not exposed; Go takes explicit timestamps (`Uuid7At`, `UlidAt`) and keeps state caller-scoped.
+- Global `Str` UUID, ULID, and random-string factory/sequence/freeze hooks are not exposed; Go takes explicit timestamps (`str.UUID7(at)`, `str.ULID(at)`) and keeps state caller-scoped.
 - Go's Stringable methods are static. There is no runtime `Str::macro` registry.
 - Custom Carbon translation catalogs are not available. The [parity guide](docs/parity.md) also explains regex and Markdown scope.
 
@@ -78,7 +78,7 @@ registers helpers with Laravel for Go 0.2.0. It uses the app clock and UTC by de
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-63 tests · 171,399 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
+141 tests · 171,399 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

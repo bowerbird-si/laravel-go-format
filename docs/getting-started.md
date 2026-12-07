@@ -3,7 +3,7 @@
 Install laravel-go-format in Go 1.27 or later, call the standalone formatting packages directly, or register the Laravel for Go view adapter.
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-format
+go get github.com/bowerbird-si/laravel-go-format@v0.1.0
 ```
 
 ## Quick example
@@ -37,29 +37,49 @@ CI executes this snippet in [example_test.go](../example_test.go).
 
 Every package below except `laravel` has zero dependency on `go.laravel.com`:
 
-| Import path | Purpose |
-| --- | --- |
-| `github.com/bowerbird-si/laravel-go-format` | Shared `PhpNumber`, typed `*Error` + sentinel errors, and `Limits` budgets. |
-| `.../str` | Laravel `Str` and immutable `Stringable` (`str.Of(...)`) helpers. |
-| `.../arr` | Laravel `Arr::accessible`, `Arr::get`, `Arr::join` and `Collection::join`. |
-| `.../number` | Value-scoped ICU 72 / ICU 76 `Number` formatting and localized parsing. |
-| `.../carbon` | Immutable `carbon.DateTime`, `Interval`, `Period`, PHP tokens and `DiffForHumans`. |
-| `.../php` | PHP `number_format`, `round`, `sprintf`, `preg_split`, byte strings, ordered `PhpArray` and JSON. |
-| `.../js` | Laravel `Js::from` expression encoder (`js.From`). |
-| `.../laravel` | Optional `laravel.Package(...)` registering 16 helpers in Laravel for Go views. |
+| Import path | Purpose | Guide |
+| --- | --- | --- |
+| `github.com/bowerbird-si/laravel-go-format` | Shared `PhpNumber`, typed `*Error` + sentinel errors, and `Limits` budgets. | [API reference](api-reference.md#root-package-format) |
+| `.../str` | Laravel `Str` and immutable `Stringable` (`str.Of(...)`) helpers. | [Strings](strings.md) |
+| `.../arr` | Laravel `Arr::accessible`, `Arr::get`, `Arr::join`, and `Collection::join`. | [Strings](strings.md#array-lookups-and-joins-arr) |
+| `.../number` | Value-scoped ICU 72 / ICU 76 `Number` formatting and localized parsing. | [Numbers](numbers.md) |
+| `.../carbon` | Immutable `carbon.DateTime`, `Interval`, `Period`, PHP tokens, and `DiffForHumans`. | [Dates](dates.md) |
+| `.../php` | PHP `number_format`, `round`, `sprintf`, `preg_split`, byte strings, ordered `PhpArray`, and JSON. | [PHP functions](php-functions.md) |
+| `.../js` | Laravel `Js::from` expression encoder (`js.From`). | [PHP functions](php-functions.md#json-and-jsfrom-laravel-jsfrom--blade-js) |
+| `.../laravel` | Optional `laravel.Package(...)` registering 16 helpers in Laravel for Go views. | [Laravel views](#laravel-views) |
 
 ## Core types: `PhpNumber`, limits and errors
 
-PHP distinguishes 64-bit signed integers from IEEE 754 floats when formatting large numbers (`9007199254740993` keeps every digit as an integer, whereas `float64` rounds it). Pass explicit `format.PhpNumber` constructors to `number` and `php` numeric functions:
+### `format.PhpNumber`
 
-- `format.Int(v int64)` for exact 64-bit signed integers.
-- `format.Float(v float64)` for floating-point values.
-- `format.Uint64(v uint64)` to keep values up to `math.MaxInt64` as integers and overflow larger values to `float64`, matching PHP.
-- `format.FromNumericString(input string)` to parse PHP numeric strings following PHP's `is_numeric()` rules.
+PHP distinguishes 64-bit signed integers from IEEE 754 floats when formatting large numbers (`9007199254740993` keeps every digit as an integer, whereas `float64` rounds it to `9007199254740992`). Construct `format.PhpNumber` values explicitly before passing them to `number` or `php` numeric helpers:
 
-Fallible helpers enforce `format.DefaultLimits()` (`MaxOutputBytes: 8 MiB`, `MaxCollectionItems: 100,000`) and cap nested PHP arrays at `format.ArrayDepthLimit` (`512`). Variants ending in `WithLimits` accept a custom `format.Limits` value or `format.UnlimitedLimits()` for trusted inputs.
+```go
+exact := format.Int(9007199254740993)             // exact 64-bit signed int
+price := format.Float(1234.5)                     // IEEE 754 float64
+unsigned := format.Uint64(42)                     // int64 up to math.MaxInt64, float64 above
+parsed, ok := format.FromNumericString(" 12.50 ") // follows PHP is_numeric() rules
+```
 
-All typed formatting failures wrap `*format.Error` and match sentinel errors via `errors.Is`:
+Inspect values with `n.IsInt()`, `n.IsFloat()`, `n.Int64()`, `n.Float64()`, and `n.String()`.
+
+### Resource budgets (`format.Limits`)
+
+Fallible helpers enforce `format.DefaultLimits()` (`MaxOutputBytes: 8 MiB`, `MaxCollectionItems: 100,000`) and cap nested PHP arrays at `format.ArrayDepthLimit` (`512`, checked via `format.CheckArrayDepth(depth)`). Variants ending in `WithLimits` accept a tighter `format.Limits` budget for untrusted input or `format.UnlimitedLimits()` for trusted batch jobs:
+
+```go
+tight := format.Limits{
+	MaxOutputBytes:     32,
+	MaxCollectionItems: 5,
+}
+if _, err := php.StrRepeatWithLimits("abcd", 16, tight); errors.Is(err, format.ErrLimitExceeded) {
+	// Blocked before allocating beyond the budget.
+}
+```
+
+### Typed errors and sentinels
+
+All typed formatting failures wrap `*format.Error` and match sentinel errors via `errors.Is`. Use `errors.As` to read `fmtErr.Kind()` and `fmtErr.Message()`:
 
 | Sentinel error | `ErrorKind` | Meaning |
 | --- | --- | --- |
@@ -132,11 +152,12 @@ The adapter registers 16 helpers in `html/template`. Your own `laravel.Options.V
 <script>const state = {{js .State}};</script>
 ```
 
-Pass a PHP-compatible value (scalar, slice, string-keyed map, `*php.PhpArray`, or `php.AsPhpValue`) to `js`, and place `{{js .State}}` directly in JavaScript expression position without surrounding quotes. All string, number and date helpers return plain `string` values for `html/template` to auto-escape.
+Pass a PHP-compatible value (scalar, slice, string-keyed map, `*php.PhpArray`, or `php.AsPhpValue`) to `js`, and place `{{js .State}}` directly in JavaScript expression position without surrounding quotes. All string, number and date helpers return plain `string` values for `html/template` to auto-escape. See [laravel/example_test.go](../laravel/example_test.go) for runnable template examples.
 
 ## Next steps
 
-- [PHP functions](php-functions.md), [Strings](strings.md), [Numbers](numbers.md), and [Dates](dates.md) — detailed helper reference.
-- [Migrating from PHP](migrating-from-php.md) — lookup table and PHP-to-Go semantic shifts.
+- [Strings](strings.md), [Numbers](numbers.md), [Dates](dates.md), and [PHP functions](php-functions.md) — detailed package guides.
+- [API reference](api-reference.md) — index of all exported functions, types, and options.
+- [Migrating from PHP](migrating-from-php.md) — PHP-to-Go lookup table and semantic shifts.
 - [Cookbook](cookbook.md) — compiled recipes for standalone Go and Laravel for Go templates.
 - [Troubleshooting](troubleshooting.md) — `format.Error` sentinels, rounding, locales, and `{{js}}` pitfalls.

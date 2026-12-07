@@ -266,3 +266,164 @@ func TestCookbookLimitsAndErrors(t *testing.T) {
 		t.Fatalf("expected item limit ErrLimitExceeded, got %v", err)
 	}
 }
+
+func TestCookbookMarkdownPolicies(t *testing.T) {
+	// GFM table with an escaped pipe inside a cell.
+	tableInput := "| Expr | Status |\n| --- | --- |\n| a \\| b | ok |\n"
+	tableHTML := str.Markdown(tableInput)
+	wantTable := "<table>\n<thead>\n<tr>\n<th>Expr</th>\n<th>Status</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a | b</td>\n<td>ok</td>\n</tr>\n</tbody>\n</table>\n"
+	if tableHTML != wantTable {
+		t.Fatalf("Markdown table =\n%q\nwant:\n%q", tableHTML, wantTable)
+	}
+
+	// Untrusted comment: strip raw HTML and neutralize unsafe links.
+	comment := "See <script>alert(1)</script>[docs](javascript:alert(1)) and **notes**."
+	stripped := str.Markdown(comment, str.MarkdownOptions{
+		HTMLInput:        "strip",
+		AllowUnsafeLinks: false,
+		SoftBreak:        "\n",
+	})
+	if stripped != "<p>See alert(1)<a>docs</a> and <strong>notes</strong>.</p>\n" {
+		t.Fatalf("Markdown strip = %q", stripped)
+	}
+
+	// Inline Markdown with HTML escaping for single-line UI labels.
+	inline := str.InlineMarkdown("Use `<b>` or <em>emphasis</em> with [site](https://example.com)", str.MarkdownOptions{
+		HTMLInput:        "escape",
+		AllowUnsafeLinks: false,
+		SoftBreak:        "\n",
+	})
+	wantInline := "Use <code>&lt;b&gt;</code> or &lt;em&gt;emphasis&lt;/em&gt; with <a href=\"https://example.com\">site</a>\n"
+	if inline != wantInline {
+		t.Fatalf("InlineMarkdown escape = %q, want %q", inline, wantInline)
+	}
+}
+
+func TestCookbookMultiLocaleRoundTrip(t *testing.T) {
+	fr72, err := number.NewLocale("fr", number.ICU72)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fr76, err := number.NewLocale("fr", number.ICU76)
+	if err != nil {
+		t.Fatal(err)
+	}
+	enIN, err := number.NewLocale("en_IN", number.ICU76)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// ICU 72 and ICU 76 French grouping use narrow no-break space U+202F; compare snapshots cleanly.
+	fmt72 := fr72.WithCurrency("EUR")
+	fmt76 := fr76.WithCurrency("EUR")
+	got72, ok := fmt72.Currency(format.Float(1234.5), "")
+	if !ok || got72 != "1\u202f234,50\u00a0€" {
+		t.Fatalf("fr72 Currency = %q, %v", got72, ok)
+	}
+	got76, ok := fmt76.Currency(format.Float(1234.5), "")
+	if !ok || got76 != "1\u202f234,50\u00a0€" {
+		t.Fatalf("fr76 Currency = %q, %v", got76, ok)
+	}
+
+	// Indian grouping places commas at 2-digit intervals after the first 3 digits.
+	inFormatted := enIN.Format(format.Int(1234567))
+	if inFormatted != "12,34,567" {
+		t.Fatalf("en_IN Format = %q, want 12,34,567", inFormatted)
+	}
+
+	// Round-trip localized decimal input back into Go floats and ints.
+	parsedFR, ok := fmt76.ParseFloat("1\u202f234,50")
+	if !ok || parsedFR != 1234.5 {
+		t.Fatalf("fr76 ParseFloat = %v, %v", parsedFR, ok)
+	}
+	parsedIN, ok := enIN.ParseInt("12,34,567")
+	if !ok || parsedIN != 1234567 {
+		t.Fatalf("en_IN ParseInt = %v, %v", parsedIN, ok)
+	}
+}
+
+func TestCookbookCarbonSchedulesAndTimezones(t *testing.T) {
+	// ShiftTimezone reinterprets the same wall clock in another zone; SetTimezone converts the instant.
+	wall := carbon.FromTime(time.Date(2026, 3, 29, 9, 0, 0, 0, time.UTC))
+	brusselsWall, err := wall.ShiftTimezone("Europe/Brussels")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 2026-03-29 09:00 in Brussels is after DST spring-forward (CEST, +02:00).
+	if got := carbon.Format(brusselsWall, "Y-m-d H:i T"); got != "2026-03-29 09:00 CEST" {
+		t.Fatalf("ShiftTimezone = %q", got)
+	}
+	utcInstant, err := brusselsWall.SetTimezone("UTC")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := carbon.Format(utcInstant, "Y-m-d H:i T"); got != "2026-03-29 07:00 UTC" {
+		t.Fatalf("SetTimezone = %q", got)
+	}
+
+	// Exclusive end bound on a recurring CarbonPeriod.
+	start := carbon.FromTime(time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC))
+	end := carbon.FromTime(time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC))
+	step, err := carbon.IntervalOf("week", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	period, err := carbon.NewPeriod(start).WithInterval(step)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dates, err := period.WithEnd(end).Excluding(false, true).ToArray()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(dates) != 2 || carbon.ToDateString(dates[0]) != "2026-12-01" || carbon.ToDateString(dates[1]) != "2026-12-08" {
+		t.Fatalf("period dates = %v", dates)
+	}
+
+	// Exact interval difference and human wording.
+	diff := carbon.DiffAsCarbonInterval(start, end, true)
+	label, err := diff.ForHumans(carbon.HumanOptions{Parts: 2, Join: true})
+	if err != nil || label != "2 weeks" {
+		t.Fatalf("Interval.ForHumans = %q, %v", label, err)
+	}
+}
+
+func TestCookbookPHPPayloadInterop(t *testing.T) {
+	// Decode JSON as an associative PHP array (preserving key order) vs stdClass object.
+	raw := `{"z":1,"a":"<script>x</script>","items":[10,20]}`
+	assoc, err := php.JSONDecodeWith(raw, true, 512, php.JSONNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !arr.Accessible(assoc) {
+		t.Fatalf("decoded associative array should be arr.Accessible")
+	}
+
+	obj, err := php.JSONDecodeWith(raw, false, 512, php.JSONNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if arr.Accessible(obj) {
+		t.Fatalf("decoded stdClass object should not be arr.Accessible")
+	}
+
+	// Re-encode with Blade HTML-escaping flags, keeping original insertion order ("z" before "a").
+	encoded, err := php.JSONEncode(assoc, php.JSONBlade|php.JSONUnescapedUnicode)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantJSON := `{"z":1,"a":"\u003Cscript\u003Ex\u003C\/script\u003E","items":[10,20]}`
+	if encoded != wantJSON {
+		t.Fatalf("JSONEncode = %q, want %q", encoded, wantJSON)
+	}
+
+	// Embed safely as a JavaScript expression with js.From.
+	expr, err := js.From(assoc, php.JSONNone, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantExpr := `JSON.parse('{\u0022z\u0022:1,\u0022a\u0022:\u0022\\u003Cscript\\u003Ex\\u003C\\\/script\\u003E\u0022,\u0022items\u0022:[10,20]}')`
+	if expr != wantExpr {
+		t.Fatalf("js.From = %q, want %q", expr, wantExpr)
+	}
+}

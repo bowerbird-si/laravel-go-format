@@ -7,7 +7,7 @@ install = "go get github.com/bowerbird-si/laravel-go-format"
 
 [[feature]]
 title = "PHP is the oracle"
-text = "The test suite replays 171,153 fixture results from `illuminate/support` 13.39.0 across PHP 8.4/8.5 and ICU 72/76 so Go matches PHP string bytes and rounding."
+text = "The test suite replays 171,399 fixture results from `illuminate/support` 13.39.0 across PHP 8.4/8.5 and ICU 72/76 so Go matches PHP string bytes and rounding."
 
 [[feature]]
 title = "Str, Number, Carbon and PHP"
