@@ -133,8 +133,8 @@ func TestMarkdownSecurityAndEdgeCases(t *testing.T) {
 		},
 		{
 			name:  "paren-url-followed-by-sentence-punct",
-			input: "(http://example.com). (see http://example.com), (http://example.com/a(b)). (http://google.com/ok.)",
-			want:  "<p>(<a href=\"http://example.com\">http://example.com</a>). (see <a href=\"http://example.com\">http://example.com</a>), (<a href=\"http://example.com/a(b)\">http://example.com/a(b)</a>). (<a href=\"http://google.com/ok.\">http://google.com/ok.</a>)</p>\n",
+			input: "(http://example.com). (http://example.com)? http://example.com!? (see http://example.com), (http://example.com/a(b)). (http://google.com/ok.)",
+			want:  "<p>(<a href=\"http://example.com\">http://example.com</a>). (<a href=\"http://example.com\">http://example.com</a>)? <a href=\"http://example.com\">http://example.com</a>!? (see <a href=\"http://example.com\">http://example.com</a>), (<a href=\"http://example.com/a(b)\">http://example.com/a(b)</a>). (<a href=\"http://google.com/ok.\">http://google.com/ok.</a>)</p>\n",
 		},
 		{
 			name:  "table-trailing-empty-cell",
@@ -211,6 +211,12 @@ func TestMarkdownSecurityAndEdgeCases(t *testing.T) {
 		{"repeated-bad-port-hosts-with-path", strings.Repeat("(http://a:b/", 16*1024)},
 		{"repeated-short-www-hosts-with-path", strings.Repeat("(www.a/", 16*1024)},
 		{"repeated-short-www-hosts-with-query", strings.Repeat("(www.a?", 16*1024)},
+		{"repeated-colon-query-hosts", strings.Repeat("(http://a:?", 16*1024)},
+		{"repeated-www-underscore-query", strings.Repeat("(www.a.b._c?", 16*1024)},
+		{"repeated-underscore-www-tokens", strings.Repeat("_www.", 16*1024)},
+		{"repeated-dot-underscore-www-tokens", strings.Repeat("._www.", 16*1024)},
+		{"repeated-double-dot-www-tokens", strings.Repeat("_www..a", 16*1024)},
+		{"repeated-colon-www-tokens", strings.Repeat("_www.a:", 16*1024)},
 		{"repeated-tilde-www-hosts", "a" + strings.Repeat("~~~www.a", 16*1024)},
 		{"repeated-tildes", "a" + strings.Repeat("~", 64*1024)},
 		{"trailing-semicolons", "http://example.com/" + strings.Repeat(";", 32*1024)},

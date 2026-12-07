@@ -866,6 +866,8 @@ func (bareLinks) Extend(m goldmark.Markdown) {
 
 type bareLinkParser struct{}
 
+var bareURLFailKey = parser.NewContextKey()
+
 func (bareLinkParser) Trigger() []byte {
 	// In Goldmark, ' ' triggers on any whitespace as well as line heads.
 	return []byte{' ', '(', ':', '/', '_', '~'}
@@ -972,7 +974,7 @@ func (bareLinkParser) Parse(parent ast.Node, r text.Reader, pc parser.Context) a
 	if len(body) == 0 {
 		return nil
 	}
-	count, prefix := bareLinkExtent(body, urlOK, emailOK)
+	count, prefix := bareLinkExtent(body, seg.Start+skip, urlOK, emailOK, pc)
 	if count == 0 {
 		return nil
 	}
@@ -999,7 +1001,7 @@ func hasPrefixFoldBytes(s []byte, prefix string) bool {
 	return true
 }
 
-func bareLinkExtent(s []byte, urlOK, emailOK bool) (int, string) {
+func bareLinkExtent(s []byte, start int, urlOK, emailOK bool, pc parser.Context) (int, string) {
 	if urlOK {
 		var hostStart int
 		prefix := ""
@@ -1023,7 +1025,7 @@ func bareLinkExtent(s []byte, urlOK, emailOK bool) (int, string) {
 			}
 		}
 		if isURL {
-			if n := scanBareURL(s, hostStart, isWWW); n > 0 {
+			if n := scanBareURL(s, start, hostStart, isWWW, pc); n > 0 {
 				return n, prefix
 			}
 		}
@@ -1051,7 +1053,26 @@ func isHostOnlyTrailPunct(b byte) bool {
 	return false
 }
 
-func scanBareURL(s []byte, hostStart int, isWWW bool) int {
+func isStrippableTrailPunct(b byte) bool {
+	switch b {
+	case '?', '!', '.', ',', ':', '*', '_', '~', ';', ')':
+		return true
+	}
+	return false
+}
+
+func isTokenStopASCII(c byte) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f' || c == '<' || c == '>' || c == '\'' || c == '"' || c == '`'
+}
+
+func scanBareURL(s []byte, start int, hostStart int, isWWW bool, pc parser.Context) int {
+	// If an earlier pathless www. scan covering this same token failed
+	// trimWWWDomainUnderscores, every suffix www. in that token also fails.
+	if isWWW && pc != nil {
+		if failEnd, ok := pc.Get(bareURLFailKey).(int); ok && start < failEnd {
+			return 0
+		}
+	}
 	// Validate the host segment before scanning any path so invalid hosts fail
 	// in O(host-len) rather than scanning to EOL.
 	hostEnd := hostStart
@@ -1065,7 +1086,7 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 			if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f' {
 				break
 			}
-			if isHostOnlyTrailPunct(c) {
+			if isHostOnlyTrailPunct(c) || (isWWW && (c == ':' || (c == '.' && hostEnd > hostStart && s[hostEnd-1] == '.'))) {
 				seenTrailPunct = true
 				hostEnd++
 				continue
@@ -1095,8 +1116,8 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 	if hostEnd <= hostStart {
 		return 0
 	}
-	// Validate the host BEFORE scanning any path/query/fragment so inputs like
-	// repeated "(http://---/", "(http://a:b/", or "(www.a/" fail in O(host-len).
+	// Validate the host BEFORE scanning any path/query/fragment so invalid hosts
+	// fail in O(host-len).
 	if hostEnd < len(s) {
 		switch s[hostEnd] {
 		case '/', '#':
@@ -1104,16 +1125,29 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 				return 0
 			}
 		case '?':
-			if seenTrailPunct {
-				return 0
-			}
-			rawHost := s[hostStart:hostEnd]
-			if isWWW {
-				if trimmed := trimWWWDomainUnderscores(rawHost); len(trimmed) == 0 || !validAutolinkDomain(trimmed, true) {
+			if seenTrailPunct || !validAutolinkDomain(s[hostStart:hostEnd], isWWW) {
+				// Valid only if '?' and everything following it before the token
+				// boundary is strippable trailing punctuation (e.g. "(http://a.b)?",
+				// "http://a.b!?", or "www.xxx.yyy._zzz?"). Reject on the first
+				// non-trailing-punct byte in O(1).
+				for k := hostEnd; k < len(s); {
+					c := s[k]
+					if c < 128 {
+						if isTokenStopASCII(c) {
+							break
+						}
+						if !isStrippableTrailPunct(c) {
+							return 0
+						}
+						k++
+						continue
+					}
+					r, _ := utf8.DecodeRune(s[k:])
+					if unicode.IsSpace(r) {
+						break
+					}
 					return 0
 				}
-			} else if !validAutolinkDomain(bytes.TrimRight(rawHost, "?!.,:*_~;)"), false) {
-				return 0
 			}
 		}
 	}
@@ -1122,7 +1156,7 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 	for end < len(s) {
 		c := s[end]
 		if c < 128 {
-			if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f' || c == '<' || c == '>' || c == '\'' || c == '"' || c == '`' {
+			if isTokenStopASCII(c) {
 				break
 			}
 			end++
@@ -1169,10 +1203,16 @@ func scanBareURL(s []byte, hostStart int, isWWW bool) int {
 		}
 	}
 	if isWWW {
-		total = trimWWWDomainUnderscores(total)
-		if len(total) == 0 {
+		trimmed := trimWWWDomainUnderscores(total)
+		if len(trimmed) == 0 {
+			if pc != nil && !bytes.ContainsAny(s[:end], "/?#") {
+				if prev, _ := pc.Get(bareURLFailKey).(int); start+end > prev {
+					pc.Set(bareURLFailKey, start+end)
+				}
+			}
 			return 0
 		}
+		total = trimmed
 	}
 	if len(total) <= hostStart {
 		return 0
