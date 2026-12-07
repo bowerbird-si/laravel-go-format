@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
 ### Added
 
 - `str.MarkdownWithLimits` and `str.InlineMarkdownWithLimits` enforcing `format.Limits` on Markdown input size, table cell count, and rendered output bytes.
@@ -17,8 +19,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Security
 
-- Eliminated quadratic allocation and CPU paths in `str.Markdown` bare autolinks, GFM tables (bounded to 100,000 cells by default), and heading text rendering.
-- Restricted `data:image/*` URL allowlisting to require a `;` or `,` delimiter (blocking `data:image/*+xml` subtypes) and made empty or unrecognized `MarkdownOptions.HTMLInput` values fail closed by escaping raw HTML.
+- Retracted `v0.1.0` (see advisory `GHSA-936v-h45v-95gj`): restricted `data:image/*` URL allowlisting to require a `;` or `,` delimiter (blocking `data:image/*+xml` subtypes), made empty or unrecognized `MarkdownOptions.HTMLInput` values fail closed by escaping raw HTML, and fixed quadratic `renderText` sibling scanning.
+- Eliminated quadratic allocation and CPU paths in `str.Markdown` bare autolinks and bounded GFM tables to 100,000 cells by default.
 
 ## [0.1.0] - 2026-12-06
 

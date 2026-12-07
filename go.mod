@@ -4,6 +4,8 @@ go 1.27
 
 toolchain go1.27.4
 
+retract v0.1.0 // security: see GHSA-936v-h45v-95gj
+
 require (
 	github.com/dlclark/regexp2 v1.11.5
 	github.com/google/uuid v1.6.0
