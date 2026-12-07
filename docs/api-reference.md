@@ -48,7 +48,7 @@ Import: `"github.com/bowerbird-si/laravel-go-format/str"` — see [Strings](stri
 
 | Go function / type | PHP / Laravel equivalent | Notes |
 | --- | --- | --- |
-| `Markdown`, `InlineMarkdown`, `MarkdownOptions` | `Str::markdown`, `Str::inlineMarkdown` | Goldmark with GFM tables (escaped pipes), task lists, autolinks, and `"allow"`/`"escape"`/`"strip"` HTML policies |
+| `Markdown`, `InlineMarkdown`, `MarkdownWithLimits`, `InlineMarkdownWithLimits`, `MarkdownOptions` | `Str::markdown`, `Str::inlineMarkdown` | Goldmark with GFM tables (escaped pipes), task lists, autolinks, `"allow"`/`"escape"`/`"strip"` HTML policies (fail-closed on unknown/empty), and bounded `*WithLimits` variants |
 | `IsMatch`, `IsMatchAny`, `Test`, `Match`, `MatchAll`, `ReplaceMatches`, `ReplaceMatchesFunc`, `ReplaceMatchesMany`, `SplitRegex`, `SplitRegexWithLimits`, `RegexMatch`, `RegexCapture`, `SplitPart` | `Str::isMatch`, `match`, `matchAll`, `replaceMatches`, `preg_split` | Bounded PCRE compatibility layer with 50 ms match timeout and output limits |
 | `Random`, `Password`, `PasswordOptions`, `UUID`, `OrderedUUID`, `UUID7`, `ULID` | `Str::random`, `password`, `uuid`, `orderedUuid`, `uuid7`, `ulid` | `UUID7(at...)` and `ULID(at...)` accept explicit `time.Time` values |
 | `Of`, `Stringable` | `Str::of`, `Illuminate\Support\Stringable` | Immutable fluent chain including `Append`, `Prepend`, `NewLine`, `When`, `Unless`, `Pipe`, `Scan`, `Explode`, `Split`, `ToBoolean`, `ToInteger`, `ToFloat` |

@@ -69,7 +69,7 @@ fr, err := carbon.DiffForHumans(seen, now, false, carbon.HumanOptions{Locale: "f
 - `Parts` — maximum unit parts to emit (`0` uses Carbon's default of 1).
 - `Flags` — bitmask combining `NoZeroDiff`, `JustNow`, `OneDayWords`, `TwoDayWords`, `SequentialPartsOnly`, `RoundDiff`, `FloorDiff`, and `CeilDiff`.
 - `MinimumUnit` / `Skip` — minimum unit threshold or skipped unit names.
-- `Join` / `Glue` / `JoinFunc` — locale-aware conjunction joining, explicit `[2]string` separators, or custom callback.
+- `Join` / `Glue` / `JoinFunc` — locale-aware conjunction joining, explicit `*[2]string` separators, or custom callback.
 
 ## Calendar arithmetic and timezone conversions
 

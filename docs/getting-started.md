@@ -3,7 +3,7 @@
 Install laravel-go-format in Go 1.27 or later, call the standalone formatting packages directly, or register the Laravel for Go view adapter.
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-format@v0.1.0
+go get github.com/bowerbird-si/laravel-go-format
 ```
 
 ## Quick example

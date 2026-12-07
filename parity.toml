@@ -3361,7 +3361,7 @@ id = "str_pattern.create_ulids_using"
 upstream = "Str::createUlidsUsing"
 status = "diverged"
 core = false
-reason = "PHP installs a process-wide ULID factory. Go takes an explicit timestamp on UlidAt instead of global state."
+reason = "PHP installs a process-wide ULID factory. Go takes an explicit timestamp on str.ULID(at) instead of global state."
 
 [[ability]]
 id = "str_pattern.create_ulids_using_sequence"
@@ -3382,7 +3382,7 @@ id = "str_pattern.create_uuids_using"
 upstream = "Str::createUuidsUsing"
 status = "diverged"
 core = false
-reason = "PHP installs a process-wide UUID factory. Go takes an explicit timestamp on Uuid7At instead of global state."
+reason = "PHP installs a process-wide UUID factory. Go takes an explicit timestamp on str.UUID7(at) instead of global state."
 
 [[ability]]
 id = "str_pattern.create_uuids_using_sequence"

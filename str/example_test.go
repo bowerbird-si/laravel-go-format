@@ -280,3 +280,29 @@ func ExampleIs() {
 	// false
 	// true
 }
+
+func ExampleMarkdownWithLimits() {
+	out, err := str.MarkdownWithLimits("**Hello** <script>alert(1)</script>", format.DefaultLimits(), str.MarkdownOptions{
+		HTMLInput:        "strip",
+		AllowUnsafeLinks: false,
+		SoftBreak:        "\n",
+	})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Print(out)
+	// Output: <p><strong>Hello</strong> alert(1)</p>
+}
+
+func ExampleInlineMarkdownWithLimits() {
+	out, err := str.InlineMarkdownWithLimits("See [docs](javascript:alert(1)) & **notes**", format.DefaultLimits(), str.MarkdownOptions{
+		HTMLInput:        "escape",
+		AllowUnsafeLinks: false,
+		SoftBreak:        "\n",
+	})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Print(out)
+	// Output: See <a>docs</a> &amp; <strong>notes</strong>
+}

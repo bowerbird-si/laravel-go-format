@@ -1,12 +1,15 @@
 package str
 
 import (
+	"bufio"
 	"bytes"
 	"fmt"
 	"regexp"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
+	format "github.com/bowerbird-si/laravel-go-format"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
@@ -19,9 +22,13 @@ import (
 )
 
 // MarkdownOptions controls Str::markdown and Str::inlineMarkdown.
-// For example, MarkdownOptions{HTMLInput: "strip", SoftBreak: " "} strips raw HTML.
+// For example, MarkdownOptions{HTMLInput: "strip", SoftBreak: "\n"} strips raw HTML.
+// When an explicit MarkdownOptions value leaves HTMLInput empty or uses an
+// unrecognized value, raw HTML is escaped (fail-closed); omitting MarkdownOptions
+// uses Laravel's default ("allow", AllowUnsafeLinks: true, SoftBreak: "\n").
 type MarkdownOptions struct {
 	// HTMLInput is the Str::markdown raw HTML policy: "allow", "escape", or "strip".
+	// Empty or unrecognized values default to "escape" when MarkdownOptions is passed.
 	HTMLInput string
 	// AllowUnsafeLinks opts into Str::markdown links with unsafe schemes.
 	AllowUnsafeLinks bool
@@ -29,8 +36,17 @@ type MarkdownOptions struct {
 	SoftBreak string
 }
 
-var markdownDefaults = MarkdownOptions{"allow", true, "\n"}
-var tagFilter = regexp.MustCompile(`(?i)</?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?:[\s/>]|$)`)
+var (
+	markdownDefaults = MarkdownOptions{"allow", true, "\n"}
+	tagFilter        = regexp.MustCompile(`(?i)</?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?:[\s/>]|$)`)
+	rawHTMLReplacer  = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
+)
+
+const (
+	defaultMaxTableCells = 100_000
+	maxEntityRefLen      = 64
+	maxEmailLocalLen     = 256
+)
 
 type markdownRenderer struct {
 	opt    MarkdownOptions
@@ -61,14 +77,6 @@ func (r markdownRenderer) renderText(w util.BufWriter, source []byte, node ast.N
 		r.writer.RawWrite(w, seg.Value(source))
 	} else {
 		v := seg.Value(source)
-		last := node.NextSibling()
-		for last != nil {
-			next, ok := last.(*ast.Text)
-			if !ok || next.Segment.Len() != 0 {
-				break
-			}
-			last = last.NextSibling()
-		}
 		following, hasFollowing := node.NextSibling().(*ast.Text)
 		var hardTabs []byte
 		if t.HardLineBreak() {
@@ -77,8 +85,18 @@ func (r markdownRenderer) renderText(w util.BufWriter, source []byte, node ast.N
 		followHard := hasFollowing && following.HardLineBreak() && following.Segment.Len() == 0 && len(trailingLineBreakTabs(source, following.Segment.Stop, true)) == 0
 		if (t.HardLineBreak() && len(hardTabs) == 0) || followHard {
 			v = bytes.TrimRight(v, " ")
-		} else if last == nil && node.Parent() != nil && node.Parent().Kind() == ast.KindHeading {
-			v = bytes.TrimRight(v, " \t")
+		} else if len(v) > 0 && (v[len(v)-1] == ' ' || v[len(v)-1] == '\t') && node.Parent() != nil && node.Parent().Kind() == ast.KindHeading {
+			last := node.NextSibling()
+			for last != nil {
+				next, ok := last.(*ast.Text)
+				if !ok || next.Segment.Len() != 0 {
+					break
+				}
+				last = last.NextSibling()
+			}
+			if last == nil {
+				v = bytes.TrimRight(v, " \t")
+			}
 		}
 		r.writer.Write(w, v)
 		if t.HardLineBreak() {
@@ -143,20 +161,20 @@ func (r markdownRenderer) rawHTML(w util.BufWriter, source []byte, node ast.Node
 		}
 	}
 	switch r.opt.HTMLInput {
+	case "allow":
+		str := tagFilter.ReplaceAllStringFunc(raw.String(), func(hit string) string { return "&lt;" + hit[1:] })
+		_, _ = w.WriteString(str)
+		if block && !strings.HasSuffix(str, "\n") {
+			_ = w.WriteByte('\n')
+		}
 	case "strip":
 		if block && (node.PreviousSibling() != nil || node.NextSibling() != nil) {
 			_ = w.WriteByte('\n')
 		}
-	case "escape":
+	default: // "escape", "", or unrecognized policies fail closed by escaping raw HTML.
 		escaped := escapeRawHTML(raw.String())
 		_, _ = w.WriteString(escaped)
 		if block && !strings.HasSuffix(escaped, "\n") {
-			_ = w.WriteByte('\n')
-		}
-	default:
-		str := tagFilter.ReplaceAllStringFunc(raw.String(), func(hit string) string { return "&lt;" + hit[1:] })
-		_, _ = w.WriteString(str)
-		if block && !strings.HasSuffix(str, "\n") {
 			_ = w.WriteByte('\n')
 		}
 	}
@@ -173,7 +191,7 @@ func (r markdownRenderer) safe(url string) bool {
 		return false
 	case "data":
 		for _, f := range []string{"png", "gif", "jpeg", "webp"} {
-			if strings.HasPrefix(tail, "image/"+f) {
+			if rest, ok := strings.CutPrefix(tail, "image/"+f); ok && len(rest) > 0 && (rest[0] == ';' || rest[0] == ',') {
 				return true
 			}
 		}
@@ -287,12 +305,29 @@ func (r markdownRenderer) renderAutoLink(w util.BufWriter, source []byte, node a
 	return ast.WalkContinue, nil
 }
 func escapeRawHTML(s string) string {
-	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
+	return rawHTMLReplacer.Replace(s)
 }
 
-func markdownEngine(opt MarkdownOptions, inline bool) goldmark.Markdown {
+type boundedMarkdownWriter struct {
+	buf    bytes.Buffer
+	limits format.Limits
+	err    error
+}
+
+func (b *boundedMarkdownWriter) Write(p []byte) (int, error) {
+	if b.err != nil {
+		return 0, b.err
+	}
+	if err := b.limits.CheckGrowth(b.buf.Len(), len(p)); err != nil {
+		b.err = err
+		return 0, err
+	}
+	return b.buf.Write(p)
+}
+
+func markdownEngine(opt MarkdownOptions, inline bool, maxTableCells int, tableErr *error) goldmark.Markdown {
 	defaults := []goldmark.Option{
-		goldmark.WithExtensions(markdownTable{}, bareLinks{}, matchedStrike{}, extension.TaskList),
+		goldmark.WithExtensions(markdownTable{maxCells: maxTableCells, limitErr: tableErr}, bareLinks{}, matchedStrike{}, extension.TaskList),
 		goldmark.WithRendererOptions(html.WithXHTML(), renderer.WithNodeRenderers(util.Prioritized(markdownRenderer{opt, inline, html.NewWriter()}, 100))),
 	}
 	if inline {
@@ -304,9 +339,20 @@ func markdownEngine(opt MarkdownOptions, inline bool) goldmark.Markdown {
 	}
 	return goldmark.New(defaults...)
 }
-func renderMarkdown(input string, opt MarkdownOptions, inline bool) string {
+
+func renderMarkdown(input string, opt MarkdownOptions, inline bool, limits *format.Limits) (string, error) {
+	maxCells := defaultMaxTableCells
+	var tableErr error
+	var tableErrPtr *error
+	if limits != nil {
+		if err := limits.CheckOutput(len(input)); err != nil {
+			return "", err
+		}
+		maxCells = limits.MaxCollectionItems
+		tableErrPtr = &tableErr
+	}
 	input = strings.TrimPrefix(input, "\ufeff")
-	input = strings.ReplaceAll(input, "\x00", "�")
+	input = strings.ReplaceAll(input, "\x00", "\ufffd")
 	input = strings.ReplaceAll(strings.ReplaceAll(input, "\r\n", "\n"), "\r", "\n")
 	if inline {
 		lines := strings.Split(input, "\n")
@@ -315,47 +361,124 @@ func renderMarkdown(input string, opt MarkdownOptions, inline bool) string {
 		}
 		input = strings.Join(lines, "\n")
 	}
-	engine := markdownEngine(opt, inline)
+	engine := markdownEngine(opt, inline, maxCells, tableErrPtr)
 	source := []byte(input)
 	root := engine.Parser().Parse(text.NewReader(source))
-	var out bytes.Buffer
+	if tableErr != nil {
+		return "", tableErr
+	}
 	if inline {
+		var out bytes.Buffer
+		var nodeBuf bytes.Buffer
+		var bounded boundedMarkdownWriter
+		if limits != nil {
+			bounded.limits = *limits
+		}
+		bw := bufio.NewWriter(&nodeBuf)
 		for node := root.FirstChild(); node != nil; node = node.NextSibling() {
-			var b bytes.Buffer
-			_ = engine.Renderer().Render(&b, source, node)
-			s := b.String()
+			nodeBuf.Reset()
+			bw.Reset(&nodeBuf)
+			if limits != nil {
+				bounded.buf.Reset()
+				bw.Reset(&bounded)
+				if err := engine.Renderer().Render(bw, source, node); err != nil {
+					return "", err
+				}
+				if err := bw.Flush(); err != nil {
+					return "", err
+				}
+				if bounded.err != nil {
+					return "", bounded.err
+				}
+			} else {
+				if err := engine.Renderer().Render(bw, source, node); err != nil {
+					return "", err
+				}
+				_ = bw.Flush()
+			}
+			var s string
+			if limits != nil {
+				s = bounded.buf.String()
+			} else {
+				s = nodeBuf.String()
+			}
 			if node.Kind() == extast.KindTable {
 				s = strings.TrimSuffix(s, "\n")
 			}
 			if s == "\n" || s == "" {
 				continue
 			}
+			extra := len(s)
+			if out.Len() > 0 {
+				extra++
+			}
+			if limits != nil {
+				if err := limits.CheckGrowth(out.Len(), extra); err != nil {
+					return "", err
+				}
+			}
 			if out.Len() > 0 {
 				out.WriteByte('\n')
 			}
 			out.WriteString(s)
 		}
-	} else {
-		_ = engine.Renderer().Render(&out, source, root)
+		return out.String(), nil
 	}
-	return out.String()
+	if limits != nil {
+		bounded := boundedMarkdownWriter{limits: *limits}
+		bw := bufio.NewWriter(&bounded)
+		if err := engine.Renderer().Render(bw, source, root); err != nil {
+			return "", err
+		}
+		if err := bw.Flush(); err != nil {
+			return "", err
+		}
+		if bounded.err != nil {
+			return "", bounded.err
+		}
+		return bounded.buf.String(), nil
+	}
+	var out bytes.Buffer
+	if err := engine.Renderer().Render(&out, source, root); err != nil {
+		return "", err
+	}
+	return out.String(), nil
 }
 
 // Markdown implements Str::markdown. For example, Markdown("**hi**") returns "<p><strong>hi</strong></p>\n".
+// For untrusted input where resource ceilings are required, use MarkdownWithLimits.
 func Markdown(s string, options ...MarkdownOptions) string {
-	return renderMarkdown(s, arg(options, markdownDefaults), false)
+	out, _ := renderMarkdown(s, arg(options, markdownDefaults), false, nil)
+	return out
 }
 
 // InlineMarkdown implements Str::inlineMarkdown. For example, InlineMarkdown("**hi**") returns "<strong>hi</strong>\n".
+// For untrusted input where resource ceilings are required, use InlineMarkdownWithLimits.
 func InlineMarkdown(s string, options ...MarkdownOptions) string {
-	return renderMarkdown(s, arg(options, markdownDefaults), true)
+	out, _ := renderMarkdown(s, arg(options, markdownDefaults), true, nil)
+	return out
 }
 
-type markdownTable struct{}
+// MarkdownWithLimits implements Str::markdown while enforcing limits on input
+// size, table cell count, and rendered output bytes.
+func MarkdownWithLimits(s string, limits format.Limits, options ...MarkdownOptions) (string, error) {
+	return renderMarkdown(s, arg(options, markdownDefaults), false, &limits)
+}
 
-func (markdownTable) Extend(m goldmark.Markdown) {
-	m.Parser().AddOptions(parser.WithParagraphTransformers(util.Prioritized(tableWithPipes{}, 200)))
-	m.Renderer().AddOptions(renderer.WithNodeRenderers(util.Prioritized(extension.NewTableHTMLRenderer(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)), 500)))
+// InlineMarkdownWithLimits implements Str::inlineMarkdown while enforcing limits
+// on input size, table cell count, and rendered output bytes.
+func InlineMarkdownWithLimits(s string, limits format.Limits, options ...MarkdownOptions) (string, error) {
+	return renderMarkdown(s, arg(options, markdownDefaults), true, &limits)
+}
+
+type markdownTable struct {
+	maxCells int
+	limitErr *error
+}
+
+func (m markdownTable) Extend(md goldmark.Markdown) {
+	md.Parser().AddOptions(parser.WithParagraphTransformers(util.Prioritized(tableWithPipes(m), 200)))
+	md.Renderer().AddOptions(renderer.WithNodeRenderers(util.Prioritized(extension.NewTableHTMLRenderer(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)), 500)))
 }
 
 var (
@@ -365,7 +488,10 @@ var (
 	tableDelimNone   = regexp.MustCompile(`^\s*\-+\s*$`)
 )
 
-type tableWithPipes struct{}
+type tableWithPipes struct {
+	maxCells int
+	limitErr *error
+}
 
 func isTableDelimiterLine(bs []byte) bool {
 	if w, _ := util.IndentWidth(bs, 0); w > 3 {
@@ -429,6 +555,7 @@ func splitTableRowSegments(segment text.Segment, source []byte) []text.Segment {
 		limit--
 	}
 	var cells []text.Segment
+	trailingPipe := false
 	for pos < limit {
 		closure := pos
 		for closure < limit {
@@ -441,7 +568,11 @@ func splitTableRowSegments(segment text.Segment, source []byte) []text.Segment {
 		seg = seg.TrimLeftSpace(source)
 		seg = seg.TrimRightSpace(source)
 		cells = append(cells, seg)
+		trailingPipe = closure < limit
 		pos = closure + 1
+	}
+	if trailingPipe {
+		cells = append(cells, text.NewSegment(segment.Start+limit, segment.Start+limit))
 	}
 	return cells
 }
@@ -484,7 +615,7 @@ func buildTableRow(cells []text.Segment, alignments []extast.Alignment, source [
 	return row
 }
 
-func (tableWithPipes) Transform(n *ast.Paragraph, r text.Reader, _ parser.Context) {
+func (t tableWithPipes) Transform(n *ast.Paragraph, r text.Reader, _ parser.Context) {
 	lines := n.Lines()
 	if lines.Len() < 2 {
 		return
@@ -502,6 +633,13 @@ func (tableWithPipes) Transform(n *ast.Paragraph, r text.Reader, _ parser.Contex
 		}
 		headerCells := splitTableRowSegments(prev, source)
 		if len(headerCells) != len(alignments) {
+			continue
+		}
+		rows := lines.Len() - i
+		if t.maxCells <= 0 || (len(alignments) > 0 && rows > t.maxCells/len(alignments)) {
+			if t.limitErr != nil && *t.limitErr == nil {
+				*t.limitErr = format.NewError(format.KindLimitExceeded, "markdown table exceeds maximum cell limit")
+			}
 			return
 		}
 		table := extast.NewTable()
@@ -517,7 +655,9 @@ func (tableWithPipes) Transform(n *ast.Paragraph, r text.Reader, _ parser.Contex
 			n.Parent().RemoveChild(n.Parent(), n)
 		} else {
 			last := n.Lines().At(i - 2)
-			last.Stop = last.Stop - 1
+			if last.Stop > last.Start && source[last.Stop-1] == '\n' {
+				last.Stop--
+			}
 			n.Lines().Set(i-2, last)
 		}
 		return
@@ -590,11 +730,23 @@ type bareLinkParser struct{}
 
 func (bareLinkParser) Trigger() []byte {
 	// In Goldmark, ' ' triggers on any whitespace as well as line heads.
-	return []byte{' ', '(', ':', '/', '*', '_', '~'}
+	return []byte{' ', '(', ':', '/', '_', '~'}
 }
 func (bareLinkParser) CloseBlock(ast.Node, text.Reader, parser.Context) {}
 
 var bareEmail = regexp.MustCompile(`^[a-zA-Z0-9._+\-]+@[a-zA-Z0-9_\-]+\.[a-zA-Z0-9._\-]+`)
+
+func isEmailLocalByte(c byte) bool {
+	return alnumByte(c) || c == '.' || c == '_' || c == '+' || c == '-'
+}
+
+func isAutolinkBoundary(c byte) bool {
+	switch c {
+	case ' ', '\t', '\v', '\f', '\n', '\r', '(', '*', '~', ':', '/':
+		return true
+	}
+	return false
+}
 
 func isAutolinkLineHead(parent ast.Node, source []byte, start int) bool {
 	if start == 0 {
@@ -627,30 +779,46 @@ func (bareLinkParser) Parse(parent ast.Node, r text.Reader, pc parser.Context) a
 	emailOK := true
 	c := line[0]
 	switch c {
-	case ' ', '\t', '(':
+	case ' ', '\t', '\v', '\f', '(':
 		skip = 1
 	case ':', '/':
 		skip = 1
 		urlOK = false
 	case '_':
-		// At a line/cell head, allow an email beginning with '_' (such as _A_@_.A)
-		// before Emphasis claims the leading underscore.
-		if isAutolinkLineHead(parent, source, seg.Start) {
-			if n := scanBareEmail(string(line)); n > 0 {
+		// Allow an email starting with '_' (such as _A_@_.A or *_A_@_.A*) at a
+		// line/cell head or after a boundary delimiter before Emphasis claims '_'.
+		if isAutolinkLineHead(parent, source, seg.Start) || (seg.Start > 0 && isAutolinkBoundary(source[seg.Start-1])) {
+			if n := scanBareEmail(line); n > 0 {
 				r.Advance(n)
 				return &bareAutoLink{segment: text.NewSegment(seg.Start, seg.Start+n), prefix: "mailto:"}
 			}
 		}
 		return nil
-	case '*', '~':
-		// Let Emphasis/Strikethrough handle their delimiters; only match if followed
-		// immediately by a bare link after a non-emphasis delimiter is not needed here.
-		return nil
+	case '~':
+		// Runs of 3+ tildes are rejected by strikeParser, so skip them here so
+		// inputs like foo~~~http://example.org still autolink.
+		k := 0
+		for k < len(line) && line[k] == '~' {
+			k++
+		}
+		if k < 3 {
+			return nil
+		}
+		skip = k
 	default:
 		if !isAutolinkLineHead(parent, source, seg.Start) {
 			prev := source[seg.Start-1]
 			switch prev {
-			case ' ', '\t', '\n', '\r', '(', '*', '_', '~':
+			case ' ', '\t', '\v', '\f', '\n', '\r', '(', '*', '~':
+			case '_':
+				// Do not split intraword underscore emails such as "first_last@example.com".
+				j := seg.Start - 1
+				for j > 0 && source[j-1] == '_' {
+					j--
+				}
+				if j > 0 && isEmailLocalByte(source[j-1]) {
+					emailOK = false
+				}
 			case ':', '/':
 				urlOK = false
 			default:
@@ -658,7 +826,7 @@ func (bareLinkParser) Parse(parent ast.Node, r text.Reader, pc parser.Context) a
 			}
 		}
 	}
-	body := string(line[skip:])
+	body := line[skip:]
 	if len(body) == 0 {
 		return nil
 	}
@@ -673,30 +841,42 @@ func (bareLinkParser) Parse(parent ast.Node, r text.Reader, pc parser.Context) a
 	return &bareAutoLink{segment: text.NewSegment(seg.Start+skip, seg.Start+skip+count), prefix: prefix}
 }
 
-func hasPrefixFold(s, prefix string) bool {
-	return len(s) >= len(prefix) && strings.EqualFold(s[:len(prefix)], prefix)
+func hasPrefixFoldBytes(s []byte, prefix string) bool {
+	if len(s) < len(prefix) {
+		return false
+	}
+	for i := 0; i < len(prefix); i++ {
+		a := s[i]
+		if a >= 'A' && a <= 'Z' {
+			a += 'a' - 'A'
+		}
+		if a != prefix[i] {
+			return false
+		}
+	}
+	return true
 }
 
-func bareLinkExtent(s string, urlOK, emailOK bool) (int, string) {
+func bareLinkExtent(s []byte, urlOK, emailOK bool) (int, string) {
 	if urlOK {
 		var hostStart int
 		prefix := ""
 		isURL := false
 		isWWW := false
 		switch {
-		case hasPrefixFold(s, "http://"):
+		case hasPrefixFoldBytes(s, "http://"):
 			hostStart = 7
 			isURL = true
-		case hasPrefixFold(s, "https://"):
+		case hasPrefixFoldBytes(s, "https://"):
 			hostStart = 8
 			isURL = true
-		case hasPrefixFold(s, "ftp://"):
+		case hasPrefixFoldBytes(s, "ftp://"):
 			hostStart = 6
 			isURL = true
-		case hasPrefixFold(s, "www."):
+		case hasPrefixFoldBytes(s, "www."):
 			isURL = true
 			isWWW = true
-			if strings.HasPrefix(s, "www.") {
+			if bytes.HasPrefix(s, []byte("www.")) {
 				prefix = "http://"
 			}
 		}
@@ -714,58 +894,117 @@ func bareLinkExtent(s string, urlOK, emailOK bool) (int, string) {
 	return 0, ""
 }
 
-func scanBareURL(s string, hostStart int, isWWW bool) int {
-	end := len(s)
-	for i, c := range s {
-		if unicode.IsSpace(c) || strings.ContainsRune("<>'\"`", c) {
-			end = i
+func isHostScanRune(r rune) bool {
+	if r < 128 {
+		return alnumByte(byte(r)) || r == '.' || r == '-' || r == '_' || r == ':'
+	}
+	return unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) || unicode.IsSymbol(r)
+}
+
+func isURLTrailingPunct(b byte) bool {
+	switch b {
+	case '?', '!', '.', ',', ':', '*', '_', '~', ';', ')':
+		return true
+	}
+	return false
+}
+
+func scanBareURL(s []byte, hostStart int, isWWW bool) int {
+	// Validate the host segment before scanning any path so invalid hosts fail
+	// in O(host-len) rather than scanning to EOL.
+	hostEnd := hostStart
+	for hostEnd < len(s) {
+		c := s[hostEnd]
+		if c == '/' || c == '?' || c == '#' || c == '<' || c == '>' || c == '\'' || c == '"' || c == '`' {
 			break
 		}
-	}
-	if end <= hostStart {
-		return 0
-	}
-	total := s[:end]
-	if isWWW {
-		total = trimWWWDomainUnderscores(total)
-		if total == "" {
+		if c < 128 {
+			if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f' {
+				break
+			}
+			if isHostScanRune(rune(c)) || isURLTrailingPunct(c) {
+				hostEnd++
+				continue
+			}
 			return 0
 		}
-	}
-	// Strip trailing punctuation per League CommonMark GFM autolink rules.
-	// An unmatched closing parenthesis delimits a URL without stripping
-	// punctuation inside that closing parenthesis.
-	extra := strings.Count(total, ")") - strings.Count(total, "(")
-	if extra > 0 && strings.HasSuffix(total, ")") {
-		for range extra {
-			total = strings.TrimSuffix(total, ")")
+		r, size := utf8.DecodeRune(s[hostEnd:])
+		if unicode.IsSpace(r) {
+			break
 		}
-	} else {
-		for len(total) > hostStart {
-			last := total[len(total)-1]
-			switch last {
-			case '?', '!', '.', ',', ':', '*', '_', '~':
-				total = total[:len(total)-1]
-				continue
-			case ';':
-				if idx := strings.LastIndexByte(total, '&'); idx >= hostStart && isEntityRef(total[idx+1:len(total)-1]) {
+		if !isHostScanRune(r) {
+			return 0
+		}
+		hostEnd += size
+	}
+	if hostEnd <= hostStart {
+		return 0
+	}
+	// Now scan the remainder of the token (path/query/fragment) up to whitespace or delimiter.
+	end := hostEnd
+	for end < len(s) {
+		c := s[end]
+		if c < 128 {
+			if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f' || c == '<' || c == '>' || c == '\'' || c == '"' || c == '`' {
+				break
+			}
+			end++
+			continue
+		}
+		r, size := utf8.DecodeRune(s[end:])
+		if unicode.IsSpace(r) {
+			break
+		}
+		end += size
+	}
+	total := s[:end]
+	// Strip trailing punctuation per League CommonMark GFM autolink rules first,
+	// then strip unmatched trailing ')' without re-entering punctuation stripping
+	// so "(http://example.com)." strips '.' and ')', while "(http://example.com/ok.)"
+	// strips only ')' and keeps the inner '.'.
+	for len(total) > hostStart {
+		last := total[len(total)-1]
+		switch last {
+		case '?', '!', '.', ',', ':', '*', '_', '~':
+			total = total[:len(total)-1]
+			continue
+		case ';':
+			searchStart := max(hostStart, len(total)-1-maxEntityRefLen-1)
+			if rel := bytes.LastIndexByte(total[searchStart:len(total)-1], '&'); rel >= 0 {
+				idx := searchStart + rel
+				if isEntityRefBytes(total[idx+1 : len(total)-1]) {
 					total = total[:idx]
 					continue
 				}
-				total = total[:len(total)-1]
-				continue
 			}
-			break
+			total = total[:len(total)-1]
+			continue
+		}
+		break
+	}
+	extra := bytes.Count(total, []byte{')'}) - bytes.Count(total, []byte{'('})
+	if extra > 0 {
+		for range extra {
+			if len(total) <= hostStart || total[len(total)-1] != ')' {
+				break
+			}
+			total = total[:len(total)-1]
+		}
+	}
+	if isWWW {
+		total = trimWWWDomainUnderscores(total)
+		if len(total) == 0 {
+			return 0
 		}
 	}
 	if len(total) <= hostStart {
 		return 0
 	}
 	host := total[hostStart:]
-	if i := strings.IndexAny(host, "/?#"); i >= 0 {
+	if i := bytes.IndexAny(host, "/?#"); i >= 0 {
 		host = host[:i]
 	}
-	if host == "" {
+	if len(host) == 0 {
 		return 0
 	}
 	if !validAutolinkDomain(host, isWWW) {
@@ -774,123 +1013,152 @@ func scanBareURL(s string, hostStart int, isWWW bool) int {
 	return len(total)
 }
 
-func trimWWWDomainUnderscores(total string) string {
+func trimWWWDomainUnderscores(total []byte) []byte {
 	// If there is no path/query/fragment, trim trailing dot-segments containing
 	// underscores so www.xxx.yyy._zzz stops at www.xxx.yyy (matching League CommonMark).
-	hostEnd := strings.IndexAny(total, "/?#")
+	hostEnd := bytes.IndexAny(total, "/?#")
 	host := total
 	if hostEnd >= 0 {
 		host = total[:hostEnd]
 	}
-	trimmedHost := strings.TrimRight(host, "?!.,:*_~;)")
-	parts := strings.Split(trimmedHost, ".")
-	if len(parts) < 3 {
-		return ""
+	trimmedHost := bytes.TrimRight(host, "?!.,:*_~;)")
+	parts := bytes.Split(trimmedHost, []byte{'.'})
+	origLen := len(parts)
+	if origLen < 3 {
+		return nil
 	}
 	if hostEnd >= 0 {
-		if strings.ContainsRune(parts[len(parts)-1], '_') {
-			return ""
+		if bytes.IndexByte(parts[origLen-1], '_') >= 0 {
+			return nil
 		}
 		return total
 	}
-	for len(parts) >= 3 && strings.ContainsRune(parts[len(parts)-1], '_') {
+	for len(parts) >= 3 && bytes.IndexByte(parts[len(parts)-1], '_') >= 0 {
 		parts = parts[:len(parts)-1]
 	}
-	if len(parts) < 3 || strings.ContainsRune(parts[len(parts)-1], '_') {
-		return ""
+	if len(parts) < 3 || bytes.IndexByte(parts[len(parts)-1], '_') >= 0 {
+		return nil
 	}
-	if len(parts) < len(strings.Split(trimmedHost, ".")) {
-		return strings.Join(parts, ".")
+	if len(parts) < origLen {
+		n := 0
+		for i, p := range parts {
+			if i > 0 {
+				n++
+			}
+			n += len(p)
+		}
+		return total[:n]
 	}
 	return total
 }
 
-func validAutolinkDomain(host string, isWWW bool) bool {
+func validAutolinkDomain(host []byte, isWWW bool) bool {
 	if !isWWW {
-		if idx := strings.LastIndexByte(host, ':'); idx >= 0 {
+		if idx := bytes.LastIndexByte(host, ':'); idx >= 0 {
 			port := host[idx+1:]
-			if port != "" && allDigits(port) {
+			if len(port) > 0 && allDigitBytes(port) {
 				host = host[:idx]
 			}
 		}
 	}
-	if host == "" {
+	if len(host) == 0 {
 		return false
 	}
-	for _, c := range host {
-		if !unicode.IsLetter(c) && !unicode.IsNumber(c) && !unicode.IsMark(c) && !unicode.IsSymbol(c) && !strings.ContainsRune(".-_", c) {
-			return false
+	hasCore := false
+	for i := 0; i < len(host); {
+		b := host[i]
+		if b < 128 {
+			switch {
+			case alnumByte(b):
+				hasCore = true
+			case b == '.' || b == '-' || b == '_':
+			default:
+				return false
+			}
+			i++
+			continue
 		}
+		r, size := utf8.DecodeRune(host[i:])
+		if unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) || unicode.IsSymbol(r) {
+			hasCore = true
+			i += size
+			continue
+		}
+		return false
+	}
+	if !hasCore {
+		return false
 	}
 	if isWWW {
-		parts := strings.Split(host, ".")
+		parts := bytes.Split(host, []byte{'.'})
 		if len(parts) < 3 {
 			return false
 		}
 		for _, part := range parts {
-			if part == "" {
+			if len(part) == 0 {
 				return false
 			}
 		}
-		if strings.ContainsRune(parts[len(parts)-1], '_') {
+		if bytes.IndexByte(parts[len(parts)-1], '_') >= 0 {
 			return false
 		}
 	}
 	return true
 }
 
-func allDigits(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] < '0' || s[i] > '9' {
+func allDigitBytes(s []byte) bool {
+	for _, b := range s {
+		if b < '0' || b > '9' {
 			return false
 		}
 	}
 	return true
 }
 
-func isEntityRef(s string) bool {
-	if len(s) == 0 {
+func isEntityRefBytes(s []byte) bool {
+	if len(s) == 0 || len(s) > maxEntityRefLen {
 		return false
 	}
-	for i := 0; i < len(s); i++ {
-		if !alnumByte(s[i]) {
+	for _, b := range s {
+		if !alnumByte(b) {
 			return false
 		}
 	}
 	return true
 }
 
-func scanBareEmail(s string) int {
-	// Fast reject if no '@' before whitespace or delimiter.
+func scanBareEmail(s []byte) int {
+	// Fast reject if no '@' within a bounded local-part scan.
 	at := -1
-	for i := 0; i < len(s); i++ {
+	limit := min(len(s), maxEmailLocalLen+1)
+	for i := 0; i < limit; i++ {
 		c := s[i]
 		if c == '@' {
 			at = i
 			break
 		}
-		if !(alnumByte(c) || c == '.' || c == '_' || c == '+' || c == '-') {
+		if !isEmailLocalByte(c) {
 			return 0
 		}
 	}
 	if at <= 0 {
 		return 0
 	}
-	email := bareEmail.FindString(s)
+	email := bareEmail.Find(s)
 	if len(email) == 0 {
 		return 0
 	}
-	if len(email) < len(s) && strings.ContainsRune("@-_", rune(s[len(email)])) {
+	if len(email) < len(s) && s[len(email)] == '@' {
 		return 0
 	}
 	// Strip at most one trailing dot, then reject trailing '-' or '_'.
-	email = strings.TrimSuffix(email, ".")
-	if email == "" || email[len(email)-1] == '-' || email[len(email)-1] == '_' {
+	email = bytes.TrimSuffix(email, []byte{'.'})
+	if len(email) == 0 || email[len(email)-1] == '-' || email[len(email)-1] == '_' {
 		return 0
 	}
 	// Ensure domain still has a dot after stripping trailing dot.
-	_, domain, ok := strings.Cut(email, "@")
-	if !ok || !strings.ContainsRune(domain, '.') {
+	_, domain, ok := bytes.Cut(email, []byte{'@'})
+	if !ok || bytes.IndexByte(domain, '.') < 0 {
 		return 0
 	}
 	return len(email)

@@ -9,7 +9,7 @@ Go port of [`illuminate/support`](https://github.com/illuminate/support): format
 ## Quick start
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-format@v0.1.0
+go get github.com/bowerbird-si/laravel-go-format
 ```
 
 ```go
@@ -78,7 +78,7 @@ registers helpers with Laravel for Go 0.2.0. It uses the app clock and UTC by de
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-141 tests · 171,399 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
+144 tests · 171,399 PHP fixtures · 6 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

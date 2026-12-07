@@ -6,6 +6,20 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Added
+
+- `str.MarkdownWithLimits` and `str.InlineMarkdownWithLimits` enforcing `format.Limits` on Markdown input size, table cell count, and rendered output bytes.
+- Runnable `Example*` tests across all eight packages, `docs/api-reference.md`, `docs/security.md`, expanded package guides, and `FuzzMarkdown`.
+
+### Fixed
+
+- Restored `illuminate/support` 13.39.0 Markdown parity across all 750 block and 748 inline fixtures (and 171,399 synced conformance fixtures across PHP 8.4/ICU 72, PHP 8.4/ICU 76, and PHP 8.5/ICU 76): GFM table escaped-pipe cells (`\|`), trailing empty cells, raw HTML `escape` mode preserving quotes, tabs before soft/hard breaks, and GFM bare URL/email autolinks.
+
+### Security
+
+- Eliminated quadratic allocation and CPU paths in `str.Markdown` bare autolinks, GFM tables (bounded to 100,000 cells by default), and heading text rendering.
+- Restricted `data:image/*` URL allowlisting to require a `;` or `,` delimiter (blocking `data:image/*+xml` subtypes) and made empty or unrecognized `MarkdownOptions.HTMLInput` values fail closed by escaping raw HTML.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

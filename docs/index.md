@@ -21,6 +21,7 @@ Use the core packages (`format`, `str`, `number`, `carbon`, `php`, `arr`, `js`) 
 - [Cookbook](cookbook.md) — ten end-to-end, test-backed recipes for slugs, Markdown policies, multi-locale numbers, schedules, PHP payloads, limits, and Laravel templates.
 - [API reference](api-reference.md) — index of exported functions, types, and options across all eight packages mapped to PHP and Laravel equivalents.
 - [Troubleshooting](troubleshooting.md) — common rounding, `Percentage`, `Pairs`, option struct zero-value, `Sprintf`, `PhpArray`, locale, and template quoting issues.
+- [Security](security.md) — resource limits, untrusted Markdown policies, JavaScript encoding boundaries, and vulnerability reporting.
 - [Parity and differences](parity.md) — conformance fixtures against `illuminate/support` 13.39.0 and documented scope differences.
 
 Community package, not affiliated with Laravel.

@@ -335,9 +335,9 @@ Output rendered for the template above:
 <script>const state = JSON.parse('{\u0022currency\u0022:\u0022EUR\u0022,\u0022draft\u0022:false}');</script>
 ```
 
-## 7. Render user Markdown with safe HTML policies and GFM tables
+## 7. Render user Markdown with HTML policies, limits, and GFM tables
 
-Render untrusted user comments with raw HTML stripped or escaped and unsafe URL schemes blocked, while keeping GFM tables (including escaped pipes `\|`) working identically to League CommonMark.
+Render untrusted user comments with raw HTML stripped or escaped and unsafe URL schemes blocked, while keeping GFM tables (including escaped pipes `\|`) working identically to League CommonMark. `str.Markdown` is not a full HTML sanitizer: for untrusted input, use `str.MarkdownWithLimits` or `str.InlineMarkdownWithLimits` and apply your application's HTML safety policy before marking rendered output as trusted (see [Security](security.md)).
 
 ```go
 package main

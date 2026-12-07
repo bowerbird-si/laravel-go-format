@@ -72,21 +72,21 @@ Other text shaping helpers:
 
 ## Markdown and inline Markdown
 
-`str.Markdown` and `str.InlineMarkdown` render CommonMark with GFM extensions (tables including escaped pipes `\|`, strikethrough, task lists, and bare autolinks), matching Laravel's League CommonMark output across all 750 block and 748 inline conformance fixtures:
+`str.Markdown` and `str.InlineMarkdown` render CommonMark with GFM extensions (tables including escaped pipes `\|`, strikethrough, task lists, and bare autolinks), matching Laravel's League CommonMark output across all 750 block and 748 inline conformance fixtures. For untrusted input, prefer `str.MarkdownWithLimits` and `str.InlineMarkdownWithLimits` so input size, table cell count, and rendered output bytes are bounded:
 
 ```go
 // GFM table with an escaped pipe inside a cell.
 html := str.Markdown("| Expr | Result |\n| --- | --- |\n| a \\| b | ok |\n")
 
-// Untrusted input: strip raw HTML and disallow javascript:/vbscript:/file:/non-image data: links.
-safe := str.Markdown("Hello <script>alert(1)</script> **world**", str.MarkdownOptions{
+// Untrusted input: enforce limits, strip raw HTML, and disallow unsafe URL schemes.
+safe, err := str.MarkdownWithLimits("Hello <script>alert(1)</script> **world**", format.DefaultLimits(), str.MarkdownOptions{
 	HTMLInput:        "strip",
 	AllowUnsafeLinks: false,
 	SoftBreak:        "\n",
 })
 
 // Single-line UI label with escaped HTML.
-inline := str.InlineMarkdown("Click [here](javascript:alert(1)) and **read**", str.MarkdownOptions{
+inline, err := str.InlineMarkdownWithLimits("Click [here](javascript:alert(1)) and **read**", format.DefaultLimits(), str.MarkdownOptions{
 	HTMLInput:        "escape",
 	AllowUnsafeLinks: false,
 	SoftBreak:        "\n",
@@ -94,12 +94,14 @@ inline := str.InlineMarkdown("Click [here](javascript:alert(1)) and **read**", s
 // "Click <a>here</a> and <strong>read</strong>\n"
 ```
 
+`str.Markdown` is not a full HTML sanitizer; pair `HTMLInput: "strip"` or `"escape"` and `AllowUnsafeLinks: false` with your application's HTML safety policy before marking output as trusted. See [Security](security.md).
+
 `str.MarkdownOptions` fields:
 
 | Field | Default (when omitted) | Behavior |
 | --- | --- | --- |
-| `HTMLInput` | `"allow"` | `"allow"` applies the GFM disallowed-raw-HTML tag filter (`<script>`, `<iframe>`, `<style>`, etc.); `"escape"` HTML-escapes raw tags; `"strip"` removes raw HTML tags. |
-| `AllowUnsafeLinks` | `true` | Set to `false` for untrusted input to drop `href`/`src` on `javascript:`, `vbscript:`, `file:`, and non-image `data:` URLs. |
+| `HTMLInput` | `"allow"` | `"allow"` applies the GFM disallowed-raw-HTML tag filter (`<script>`, `<iframe>`, `<style>`, etc.); `"escape"` HTML-escapes raw tags; `"strip"` removes raw HTML tags. Empty or unrecognized values fail closed to `"escape"` when `MarkdownOptions` is passed explicitly. |
+| `AllowUnsafeLinks` | `true` | Set to `false` for untrusted input to drop `href`/`src` on `javascript:`, `vbscript:`, `file:`, and non-raster `data:` URLs (including `data:image/svg+xml` and `data:image/png+xml`). |
 | `SoftBreak` | `"\n"` | Literal string emitted for soft line breaks. Always set `SoftBreak: "\n"` when constructing a custom `MarkdownOptions` struct if you want newline soft breaks. |
 
 ## Identifiers and random strings

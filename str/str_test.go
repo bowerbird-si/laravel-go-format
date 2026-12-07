@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"testing"
+	"time"
 
 	format "github.com/bowerbird-si/laravel-go-format"
 )
@@ -112,5 +114,133 @@ func TestMarkdownParityRegressions(t *testing.T) {
 				t.Fatalf("got  %q\nwant %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestMarkdownSecurityAndEdgeCases(t *testing.T) {
+	// Edge cases from independent audit (#2, #3, #4, #5) and security review (M2, M3).
+	for _, tc := range []struct {
+		name   string
+		inline bool
+		input  string
+		opts   []MarkdownOptions
+		want   string
+	}{
+		{
+			name:  "intraword-underscore-email-not-split",
+			input: `"first_last@example.com" 'first_last@example.com' email=first_last@example.com`,
+			want:  "<p>&quot;first_last@example.com&quot; 'first_last@example.com' email=first_last@example.com</p>\n",
+		},
+		{
+			name:  "paren-url-followed-by-sentence-punct",
+			input: "(http://example.com). (see http://example.com), (http://example.com/a(b)). (http://google.com/ok.)",
+			want:  "<p>(<a href=\"http://example.com\">http://example.com</a>). (see <a href=\"http://example.com\">http://example.com</a>), (<a href=\"http://example.com/a(b)\">http://example.com/a(b)</a>). (<a href=\"http://google.com/ok.\">http://google.com/ok.</a>)</p>\n",
+		},
+		{
+			name:  "table-trailing-empty-cell",
+			input: "| a ||\n|---|---|\n| 1 | 2 |",
+			want:  "<table>\n<thead>\n<tr>\n<th>a</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+		},
+		{
+			name:  "table-after-mismatched-delimiter-in-paragraph",
+			input: "intro\n|---|---|\n| A | B |\n|---|---|\n| 1 | 2 |",
+			want:  "<p>intro\n|---|---|</p>\n<table>\n<thead>\n<tr>\n<th>A</th>\n<th>B</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+		},
+		{
+			name:  "underscore-email-inside-emphasis",
+			input: "*_A_@_.A* ~_A_@_.A~",
+			want:  "<p><em><a href=\"mailto:_A_@_.A\">_A_@_.A</a></em> <del><a href=\"mailto:_A_@_.A\">_A_@_.A</a></del></p>\n",
+		},
+		{
+			name:  "triple-tilde-before-url",
+			input: "foo~~~http://example.org",
+			want:  "<p>foo~~~<a href=\"http://example.org\">http://example.org</a></p>\n",
+		},
+		{
+			name:  "www-underscore-domain-with-question-mark",
+			input: "www.xxx.yyy._zzz?",
+			want:  "<p><a href=\"http://www.xxx.yyy\">www.xxx.yyy</a>._zzz?</p>\n",
+		},
+		{
+			name:  "reject-ascii-symbol-or-punctuation-only-hosts",
+			input: "http://--- http://... http://| http://=",
+			want:  "<p>http://--- http://... http://| http://=</p>\n",
+		},
+		{
+			name:  "block-data-image-plus-xml",
+			input: "[x](data:image/png+xml;base64,PHN2Zz4=) ![y](data:image/gif+xml,<svg/>) ![ok](data:image/png;base64,AAAA) ![ok2](data:image/webp,AAAA)",
+			opts:  []MarkdownOptions{{HTMLInput: "escape", AllowUnsafeLinks: false, SoftBreak: "\n"}},
+			want:  "<p><a>x</a> <img src=\"\" alt=\"y\" /> <img src=\"data:image/png;base64,AAAA\" alt=\"ok\" /> <img src=\"data:image/webp,AAAA\" alt=\"ok2\" /></p>\n",
+		},
+		{
+			name:  "empty-html-input-fails-closed",
+			input: "<img src=x onerror=alert(1)> **ok**",
+			opts:  []MarkdownOptions{{AllowUnsafeLinks: false, SoftBreak: "\n"}},
+			want:  "<p>&lt;img src=x onerror=alert(1)&gt; <strong>ok</strong></p>\n",
+		},
+		{
+			name:  "unrecognized-html-input-fails-closed",
+			input: "<script>alert(1)</script>",
+			opts:  []MarkdownOptions{{HTMLInput: "Strip", AllowUnsafeLinks: false, SoftBreak: "\n"}},
+			want:  "&lt;script&gt;alert(1)&lt;/script&gt;\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got string
+			if tc.inline {
+				got = InlineMarkdown(tc.input, tc.opts...)
+			} else {
+				got = Markdown(tc.input, tc.opts...)
+			}
+			if got != tc.want {
+				t.Fatalf("got  %q\nwant %q", got, tc.want)
+			}
+		})
+	}
+
+	// H1 & M1: linear-time behavior under adversarial inputs.
+	for _, tc := range []struct {
+		name, input string
+	}{
+		{"repeated-open-parens", strings.Repeat("(", 64*1024)},
+		{"repeated-spaces", strings.Repeat("a ", 32*1024)},
+		{"repeated-invalid-http-hosts", strings.Repeat("(http://a[", 8*1024)},
+		{"repeated-invalid-www-hosts", strings.Repeat("(www.a[", 8*1024)},
+		{"trailing-semicolons", "http://example.com/" + strings.Repeat(";", 32*1024)},
+		{"backslash-lines-paragraph", strings.Repeat("\\\n", 15*1024)},
+		{"backslash-lines-heading", strings.Repeat("\\\n", 15*1024) + "===\n"},
+	} {
+		t.Run("linear/"+tc.name, func(t *testing.T) {
+			start := time.Now()
+			_ = Markdown(tc.input)
+			if elapsed := time.Since(start); elapsed > 2*time.Second {
+				t.Fatalf("%s took %v (expected linear time)", tc.name, elapsed)
+			}
+		})
+	}
+
+	// H2: table cell amplification ceiling.
+	cols := 600
+	header := strings.Repeat("a|", cols) + "a\n"
+	delim := strings.Repeat("-|", cols) + "-\n"
+	body := strings.Repeat("x\n", 200) // (200+1)*601 = 120,801 > 100,000
+	wideTable := header + delim + body
+	if out := Markdown(wideTable); strings.Contains(out, "<table>") {
+		t.Fatalf("wide table exceeding default cell limit should not expand to <table>")
+	}
+	if _, err := MarkdownWithLimits(wideTable, format.DefaultLimits()); !errors.Is(err, format.ErrLimitExceeded) {
+		t.Fatalf("wide table MarkdownWithLimits: want ErrLimitExceeded, got %v", err)
+	}
+
+	// H3: reference-link output expansion & input byte limits.
+	refBomb := "[a]: https://example.com/" + strings.Repeat("x", 1024) + "\n\n" + strings.Repeat("[a] ", 100)
+	if _, err := MarkdownWithLimits(refBomb, format.Limits{MaxOutputBytes: 4096, MaxCollectionItems: 1000}); !errors.Is(err, format.ErrLimitExceeded) {
+		t.Fatalf("reference bomb MarkdownWithLimits: want ErrLimitExceeded, got %v", err)
+	}
+	if _, err := InlineMarkdownWithLimits(refBomb, format.Limits{MaxOutputBytes: 4096, MaxCollectionItems: 1000}); !errors.Is(err, format.ErrLimitExceeded) {
+		t.Fatalf("reference bomb InlineMarkdownWithLimits: want ErrLimitExceeded, got %v", err)
+	}
+	if _, err := MarkdownWithLimits(strings.Repeat("a", 128), format.Limits{MaxOutputBytes: 64, MaxCollectionItems: 100}); !errors.Is(err, format.ErrLimitExceeded) {
+		t.Fatalf("oversized input MarkdownWithLimits: want ErrLimitExceeded, got %v", err)
 	}
 }

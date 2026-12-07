@@ -105,3 +105,50 @@ func FuzzJSFrom(f *testing.F) {
 		}
 	})
 }
+
+func FuzzMarkdown(f *testing.F) {
+	for _, seed := range []string{
+		"| a \\| b | c |\n|---|---|\n| 1 | 2 |",
+		"| a ||\n|---|---|\n| 1 | 2 |",
+		"<script>alert(1)</script> <img src=x onerror=1>",
+		"[click](javascript:alert(1)) ![x](data:image/png+xml;base64,PHN2Zz4=)",
+		"(http://example.com). *_A_@_.A* \"first_last@example.com\" www.a.b._c?",
+		"foo~~~http://example.org\t \t  \nbar\\\n===\n",
+		"\xff\x00\ufeff[a]: https://example.com\n\n[a][a][a]",
+	} {
+		f.Add(seed)
+	}
+	lim := format.Limits{MaxOutputBytes: 16 * 1024, MaxCollectionItems: 256}
+	modes := []string{"allow", "escape", "strip", ""}
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 4096 {
+			return
+		}
+		for _, mode := range modes {
+			opts := str.MarkdownOptions{HTMLInput: mode, AllowUnsafeLinks: false, SoftBreak: "\n"}
+			for _, inline := range []bool{false, true} {
+				var out string
+				var err error
+				if inline {
+					out, err = str.InlineMarkdownWithLimits(input, lim, opts)
+				} else {
+					out, err = str.MarkdownWithLimits(input, lim, opts)
+				}
+				if err != nil {
+					continue
+				}
+				if len(out) > lim.MaxOutputBytes {
+					t.Fatalf("mode=%q inline=%v exceeded MaxOutputBytes (%d > %d)", mode, inline, len(out), lim.MaxOutputBytes)
+				}
+				lower := strings.ToLower(out)
+				if strings.Contains(lower, `href="javascript:`) || strings.Contains(lower, `src="javascript:`) ||
+					strings.Contains(lower, `href="data:image/png+xml`) || strings.Contains(lower, `src="data:image/png+xml`) {
+					t.Fatalf("unsafe URL leaked in mode=%q inline=%v: %q", mode, inline, out)
+				}
+				if mode != "allow" && strings.Contains(lower, "<script") {
+					t.Fatalf("raw <script> leaked in mode=%q inline=%v: %q", mode, inline, out)
+				}
+			}
+		}
+	})
+}
