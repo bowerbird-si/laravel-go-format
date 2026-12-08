@@ -164,7 +164,7 @@ func calendarInterval(earlier, later DateTime, inverted bool) (IntervalParts, in
 			days--
 			total--
 		}
-		remainder := int64(mod(int(clock), 86400e6))
+		remainder := mod64(clock, 86400e6)
 		switch {
 		case later.offset() < 0 && delta == 0 && later.t.Unix()-earlier.t.Unix() >= 86400 && firstFold(later):
 			c = clockValues(remainder)

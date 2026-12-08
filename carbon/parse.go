@@ -53,7 +53,7 @@ type monthBoundary struct {
 	weekday relativeWeekday
 }
 type relativeFields struct {
-	years, months, days, hours, minutes, seconds, micros int
+	years, months, days, hours, minutes, seconds, micros int64
 	weekday, weekdays                                    *int
 	strict, weekBoundary                                 bool
 	monthBoundary                                        monthBoundary
@@ -177,12 +177,13 @@ func (e *expression) accept(t token) bool {
 }
 func (r *relativeFields) add(u string, n int) bool {
 	// Bound the expression to supported civil years and prevent integer overflow.
-	const limit = 1_000_000_000_000_000
-	if n > limit || n < -limit {
+	const limit int64 = 1_000_000_000_000_000
+	n64 := int64(n)
+	if n64 > limit || n64 < -limit {
 		return false
 	}
-	var p *int
-	scale := 1
+	var p *int64
+	var scale int64 = 1
 	switch u {
 	case "year":
 		p = &r.years
@@ -213,7 +214,7 @@ func (r *relativeFields) add(u string, n int) bool {
 	default:
 		return false
 	}
-	v := n*scale + *p
+	v := n64*scale + *p
 	if v > limit || v < -limit {
 		return false
 	}
@@ -221,7 +222,10 @@ func (r *relativeFields) add(u string, n int) bool {
 	return true
 }
 func (r *relativeFields) negate() {
-	for _, p := range []*int{&r.years, &r.months, &r.days, &r.hours, &r.minutes, &r.seconds, &r.micros, r.weekday, r.weekdays} {
+	for _, p := range []*int64{&r.years, &r.months, &r.days, &r.hours, &r.minutes, &r.seconds, &r.micros} {
+		*p = -*p
+	}
+	for _, p := range []*int{r.weekday, r.weekdays} {
 		if p != nil {
 			*p = -*p
 		}
@@ -305,8 +309,8 @@ func (e expression) apply(now DateTime, mode parseMode) (DateTime, bool) {
 		}
 		date = date.AddDate(0, 0, ahead)
 	}
-	target := time.Date(date.Year()+r.years, date.Month()+time.Month(r.months), 1, 0, 0, 0, 0, time.UTC)
-	day := date.Day() - 1 + r.days
+	target := time.Date(date.Year()+int(r.years), date.Month()+time.Month(int(r.months)), 1, 0, 0, 0, 0, time.UTC)
+	day := date.Day() - 1 + int(r.days)
 	switch b.kind {
 	case 1:
 		day = 0
@@ -320,11 +324,11 @@ func (e expression) apply(now DateTime, mode parseMode) (DateTime, bool) {
 		} else {
 			day = mod(w.day-mondayIndex(target), 7) + 7*(max(1, w.occurrence)-1)
 		}
-		day += r.days
+		day += int(r.days)
 	}
-	secs := r.hours*3600 + r.minutes*60 + r.seconds + mod(c.seconds, 86400)
-	micros := c.micros + r.micros
-	date = time.Unix(target.Unix()+int64(day)*86400+int64(secs)+int64(micros/1000000), int64(micros%1000000)*1000).UTC()
+	secs := r.hours*3600 + r.minutes*60 + r.seconds + int64(mod(c.seconds, 86400))
+	micros := int64(c.micros) + r.micros
+	date = time.Unix(target.Unix()+int64(day)*86400+secs+micros/1000000, (micros%1000000)*1000).UTC()
 	if r.weekdays != nil {
 		if *r.weekdays > 10000000 || *r.weekdays < -10000000 {
 			return DateTime{}, false

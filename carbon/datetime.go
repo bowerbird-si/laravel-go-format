@@ -237,6 +237,13 @@ func mod(n, d int) int {
 	}
 	return n
 }
+func mod64(n, d int64) int64 {
+	n %= d
+	if n < 0 {
+		n += d
+	}
+	return n
+}
 func floorDiv(n, d int) int               { return (n - mod(n, d)) / d }
 func daysInMonth(y int, m time.Month) int { return time.Date(y, m+1, 0, 0, 0, 0, 0, time.UTC).Day() }
 func leap(y int) bool                     { return y%4 == 0 && (y%100 != 0 || y%400 == 0) }
