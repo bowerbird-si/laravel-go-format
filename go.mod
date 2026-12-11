@@ -10,7 +10,7 @@ require (
 	github.com/dlclark/regexp2 v1.11.5
 	github.com/google/uuid v1.6.0
 	github.com/yuin/goldmark v1.7.17
-	go.laravel.com v0.2.0
+	go.laravel.com v0.3.0
 	golang.org/x/text v0.44.0
 )
 

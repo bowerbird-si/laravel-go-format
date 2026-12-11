@@ -38,7 +38,7 @@ Direct Go dependencies under the MIT License:
   https://github.com/dlclark/regexp2
 - github.com/yuin/goldmark v1.7.17 (Markdown in str/). Copyright (c) 2019 Yusuke Inuzuka.
   https://github.com/yuin/goldmark
-- go.laravel.com v0.2.0 (optional laravel/ view adapter). Copyright (c) Laravel Holdings Inc.
+- go.laravel.com v0.3.0 (optional laravel/ view adapter). Copyright (c) Laravel Holdings Inc.
   https://github.com/laravel/go-framework
 
 The MIT License text that applies to the MIT-licensed projects above:
