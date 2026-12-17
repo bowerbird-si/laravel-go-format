@@ -6,6 +6,17 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Changed
+
+- **Breaking:** Upgraded the minimum `go.laravel.com` requirement from `v0.3.0` to `v0.4.0` for the optional `laravel` view adapter.
+- Updated the package kit pin to `kit-v0.3.27`.
+
+### Migration
+
+- **Upgrading from `v0.2.x`:** Upgrade your application's `go.laravel.com` dependency to `v0.4.0` (`go get go.laravel.com@v0.4.0 && go mod tidy`) before bumping to `laravel-go-format v0.3.0`. No API signatures changed in `arr`, `carbon`, `js`, `laravel`, `number`, `php`, or `str`. Applications staying on `go.laravel.com v0.3.0` can continue on `v0.2.x`, which receives security fixes until 17 Mar 2027.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed
